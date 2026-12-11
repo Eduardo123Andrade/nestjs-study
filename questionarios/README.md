@@ -1,0 +1,6 @@
+# Questionários
+
+Perguntas de verificação e exercícios feitos durante o estudo, com as minhas respostas originais, a avaliação e o complemento.
+
+## Semana 1 — Fundamentos e primeira API
+- [Dia 1 — Anatomia de uma app Nest](semana-1/dia-1.md)
