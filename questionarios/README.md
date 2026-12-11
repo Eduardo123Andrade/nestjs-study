@@ -4,3 +4,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 
 ## Semana 1 — Fundamentos e primeira API
 - [Dia 1 — Anatomia de uma app Nest](semana-1/dia-1.md)
+- [Dia 2 — Rotas, parâmetros e corpo da requisição](semana-1/dia-2.md)

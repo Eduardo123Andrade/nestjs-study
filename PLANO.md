@@ -12,7 +12,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 **Docs:** [First steps](https://docs.nestjs.com/first-steps) · [Controllers](https://docs.nestjs.com/controllers) · [Providers](https://docs.nestjs.com/providers) · [Modules](https://docs.nestjs.com/modules) · [Validation](https://docs.nestjs.com/techniques/validation)
 
 - [x] D1 — Instalar CLI (`npm i -g @nestjs/cli`), `nest new api-tasks`, ler `main.ts`, `app.module.ts`, fluxo da requisição
-- [ ] D2 — Controller com GET e POST retornando dados fixos
+- [x] D2 — Controller com GET e POST retornando dados fixos
 - [ ] D3 — `TasksService` com array em memória, injetado pelo construtor
 - [ ] D4 — `TasksModule` registrado no `AppModule`; entender `imports`/`providers`/`exports`
 - [ ] D5 — CRUD completo em memória
