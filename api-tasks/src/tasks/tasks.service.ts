@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Task } from './entity/task.entity.js';
+import { PatchTask, PostTask, Task } from './entity/task.entity.js';
 
 @Injectable()
 export class TasksService {
@@ -10,6 +10,20 @@ export class TasksService {
   ];
   private taskId = 3;
 
+  private findIndexById(id: string) {
+    return this.tasks.findIndex((item) => item.id === id);
+  }
+
+  private findIndexByIdOrThrow(id: string) {
+    const index = this.findIndexById(id);
+
+    if (index === -1) {
+      throw new NotFoundException(`Task ${id} not found`);
+    }
+
+    return index;
+  }
+
   getTasksByStatus(status?: string) {
     return this.tasks.filter((task) => !status || task.status === status);
   }
@@ -19,16 +33,11 @@ export class TasksService {
   }
 
   getTaskByID(id: string) {
-    const task = this.tasks.find((task) => task.id === id);
-
-    if (!task) {
-      throw new NotFoundException(`Task ${id} not found`);
-    }
-
-    return task;
+    const index = this.findIndexByIdOrThrow(id);
+    return this.tasks[index];
   }
 
-  createTask(taskData: { title: string }) {
+  createTask(taskData: PostTask) {
     this.taskId++;
     const newTask: Task = {
       id: `${this.taskId}`,
@@ -43,5 +52,16 @@ export class TasksService {
 
   deleteTask(id: string) {
     this.tasks = this.tasks.filter((task) => task.id !== id);
+  }
+
+  updateTask(id: string, taskData: PatchTask) {
+    const index = this.findIndexByIdOrThrow(id);
+    const task = this.tasks[index];
+
+    const newTaskData = { ...task, ...taskData, id: task.id };
+
+    this.tasks[index] = newTaskData;
+
+    return newTaskData;
   }
 }

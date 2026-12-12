@@ -5,9 +5,12 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
+import type { PatchTask, PostTask, PutTask } from './entity/task.entity.js';
 import { TasksService } from './tasks.service.js';
 
 @Controller('tasks')
@@ -30,7 +33,7 @@ export class TasksController {
   }
 
   @Post()
-  createTask(@Body() taskData: { title: string }) {
+  createTask(@Body() taskData: PostTask) {
     return this.tasksService.createTask(taskData);
   }
 
@@ -38,5 +41,15 @@ export class TasksController {
   @HttpCode(204)
   deleteTask(@Param('id') id: string) {
     this.tasksService.deleteTask(id);
+  }
+
+  @Patch(':id')
+  updatePartiallyTask(@Param('id') id: string, @Body() taskData: PatchTask) {
+    return this.tasksService.updateTask(id, taskData);
+  }
+
+  @Put(':id')
+  updateTask(@Param('id') id: string, @Body() taskData: PutTask) {
+    return this.tasksService.updateTask(id, taskData);
   }
 }
