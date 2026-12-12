@@ -13,7 +13,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 
 - [x] D1 — Instalar CLI (`npm i -g @nestjs/cli`), `nest new api-tasks`, ler `main.ts`, `app.module.ts`, fluxo da requisição
 - [x] D2 — Controller com GET e POST retornando dados fixos
-- [ ] D3 — `TasksService` com array em memória, injetado pelo construtor
+- [x] D3 — `TasksService` com array em memória, injetado pelo construtor
 - [ ] D4 — `TasksModule` registrado no `AppModule`; entender `imports`/`providers`/`exports`
 - [ ] D5 — CRUD completo em memória
 - [ ] D6 — DTOs + `ValidationPipe` + class-validator/class-transformer
