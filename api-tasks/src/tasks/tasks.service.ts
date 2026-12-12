@@ -15,7 +15,7 @@ export class TasksService {
   }
 
   getStats() {
-    return { message: 'ok' };
+    return { total: this.tasks.length };
   }
 
   getTaskByID(id: string) {
