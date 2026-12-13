@@ -1,4 +1,6 @@
-export type TaskStatus = 'open' | 'in_progress' | 'done';
+import { STATUS_TYPE_LIST } from '../../utils/index.js';
+
+export type TaskStatus = (typeof STATUS_TYPE_LIST)[number];
 
 export interface Task {
   id: string;
