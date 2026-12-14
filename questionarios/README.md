@@ -10,3 +10,6 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 5 — CRUD completo em memória](semana-1/dia-5.md)
 - [Dia 6 — DTOs + `ValidationPipe`](semana-1/dia-6.md)
 - [Dia 7 — Refatoração, README e revisão da semana](semana-1/dia-7.md)
+
+## Semana 2 — Ciclo completo da requisição
+- [Dia 1 — Middleware de logging](semana-2/dia-1.md)
