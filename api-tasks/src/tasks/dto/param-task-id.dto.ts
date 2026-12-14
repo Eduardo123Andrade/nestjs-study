@@ -1,6 +1,6 @@
 import { IsNumberString, Matches } from 'class-validator';
 
-export class FilterTaskIdDto {
+export class ParamTaskIdDto {
   @IsNumberString()
   @Matches(/^[1-9]\d*$/, {
     message:

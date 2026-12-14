@@ -9,3 +9,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 4 — `TasksModule`, `imports` e `exports`](semana-1/dia-4.md)
 - [Dia 5 — CRUD completo em memória](semana-1/dia-5.md)
 - [Dia 6 — DTOs + `ValidationPipe`](semana-1/dia-6.md)
+- [Dia 7 — Refatoração, README e revisão da semana](semana-1/dia-7.md)

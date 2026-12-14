@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PatchTask, PostTask, Task } from './entity/task.entity.js';
+import { Task, TaskStatus } from './entity/task.entity.js';
+import { CreateTaskDto } from './dto/create-task.dto.js';
+import { PatchTaskDto } from './dto/patch-task.dto.js';
 
 @Injectable()
 export class TasksService {
@@ -24,7 +26,7 @@ export class TasksService {
     return index;
   }
 
-  getTasksByStatus(status?: string) {
+  getTasksByStatus(status?: TaskStatus) {
     return this.tasks.filter((task) => !status || task.status === status);
   }
 
@@ -32,12 +34,12 @@ export class TasksService {
     return { total: this.tasks.length };
   }
 
-  getTaskByID(id: string) {
+  getTaskById(id: string) {
     const index = this.findIndexByIdOrThrow(id);
     return this.tasks[index];
   }
 
-  createTask(taskData: PostTask) {
+  createTask(taskData: CreateTaskDto) {
     this.taskId++;
     const newTask: Task = {
       id: `${this.taskId}`,
@@ -51,14 +53,24 @@ export class TasksService {
   }
 
   deleteTask(id: string) {
-    this.tasks = this.tasks.filter((task) => task.id !== id);
+    const tasks = this.tasks.filter((task) => task.id !== id);
+
+    if (tasks.length === this.tasks.length) {
+      throw new NotFoundException(`Task ${id} not found`);
+    }
+
+    this.tasks = tasks;
   }
 
-  updateTask(id: string, taskData: PatchTask) {
+  updateTask(id: string, taskData: PatchTaskDto) {
     const index = this.findIndexByIdOrThrow(id);
     const task = this.tasks[index];
 
-    const newTaskData = { ...task, ...taskData, id: task.id };
+    const newTaskData: Task = {
+      id: task.id,
+      status: taskData.status ?? task.status,
+      title: taskData.title ?? task.title,
+    };
 
     this.tasks[index] = newTaskData;
 

@@ -17,7 +17,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D4 — `TasksModule` registrado no `AppModule`; entender `imports`/`providers`/`exports`
 - [x] D5 — CRUD completo em memória
 - [x] D6 — DTOs + `ValidationPipe` + class-validator/class-transformer
-- [ ] D7 — Refatorar, README com rotas, explicar cada peça em voz alta
+- [x] D7 — Refatorar, README com rotas, explicar cada peça em voz alta
 
 **Entrega:** CRUD com validação, sem banco.
 **Autoavaliação:** sei explicar por que um provider de outro módulo dá erro se não for exportado?
