@@ -29,8 +29,8 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D1 — Middleware de logging (método, rota, tempo)
 - [ ] D2 — Guard que exige header `x-api-key` (rota → controller)
 - [ ] D3 — Interceptor `{ data, timestamp }`
-- [x] D4 — Exception filter customizado + exceções próprias
-- [x] D5 — Decorator `@ApiKey()` / `@CurrentUser()`
+- [ ] D4 — Exception filter customizado + exceções próprias
+- [ ] D5 — Decorator `@ApiKey()` / `@CurrentUser()`
 - [ ] D6 — Desenhar a ordem: middleware → guards → interceptors (antes) → pipes → handler → interceptors (depois) → filters (erro)
 - [ ] D7 — Validar o desenho com `console.log` em cada etapa
 
@@ -44,8 +44,8 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D1 — `@nestjs/config`, `.env`, schema de validação (Joi ou Zod)
 - [ ] D2 — PostgreSQL via Docker Compose + Prisma conectado
 - [ ] D3 — Model `Task` + primeira migration
-- [x] D4 — Trocar array por repositório com banco (mesma interface do service)
-- [x] D5 — Model `User` + relação 1:N com `Task`
+- [ ] D4 — Trocar array por repositório com banco (mesma interface do service)
+- [ ] D5 — Model `User` + relação 1:N com `Task`
 - [ ] D6 — Paginação e filtros com query DTOs
 - [ ] D7 — Revisar queries geradas (log do Prisma), índices, N+1
 
@@ -59,8 +59,8 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D1 — Cadastro com senha em hash (bcrypt)
 - [ ] D2 — Login + geração de JWT (`@nestjs/jwt`)
 - [ ] D3 — Estratégia JWT (`@nestjs/passport`) + guard
-- [x] D4 — Guard global + decorator `@Public()`
-- [x] D5 — Roles (ADMIN/USER) com guard que lê metadados
+- [ ] D4 — Guard global + decorator `@Public()`
+- [ ] D5 — Roles (ADMIN/USER) com guard que lê metadados
 - [ ] D6 — Cada usuário só vê/altera as próprias tarefas (testar manualmente)
 - [ ] D7 — helmet, CORS, `@nestjs/throttler`
 
@@ -74,8 +74,8 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D1 — Entender config do Vitest + 1º teste unitário de service
 - [ ] D2 — Mock do repositório/Prisma; casos de sucesso e erro
 - [ ] D3 — Teste de controller (chama o service com os args certos)
-- [x] D4 — e2e com supertest: cadastro, login, criar tarefa, acesso negado
-- [x] D5 — Banco separado para testes; testes independentes
+- [ ] D4 — e2e com supertest: cadastro, login, criar tarefa, acesso negado
+- [ ] D5 — Banco separado para testes; testes independentes
 - [ ] D6 — `--coverage` e refatorar o que for difícil de testar
 - [ ] D7 — Revisar consistência dos erros da API
 
@@ -89,8 +89,8 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D1 — `@nestjs/swagger` em `/api`
 - [ ] D2 — Dockerfile + docker-compose (API + banco)
 - [ ] D3 — Deploy (Render, Railway ou Fly.io)
-- [x] D4 — CI com GitHub Actions rodando testes a cada push
-- [x] D5 — Especialização + 1 funcionalidade
+- [ ] D4 — CI com GitHub Actions rodando testes a cada push
+- [ ] D5 — Especialização + 1 funcionalidade
 - [ ] D6 — README completo (arquitetura, execução, diagrama) + demo de 2 min
 - [ ] D7 — Revisão "olhar de recrutador"
 
