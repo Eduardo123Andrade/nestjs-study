@@ -113,6 +113,6 @@ Pontos da revisão:
 - [x] Bug na primeira versão do `tap`: o `now` era calculado **antes** de `next.handle()`, ou seja, antes do handler rodar, e o tempo saía sempre ~0 ms. Corrigido movendo o `performance.now()` para dentro do `tap`, que só roda quando o handler emite
 - [x] Remover o `Logger.debug('oi')` e o `catchError` comentado
 - [x] Manter um único registro do interceptor (ficou o `APP_INTERCEPTOR`; com ele também no `@UseInterceptors` do controller, a resposta saía embrulhada duas vezes)
-- [ ] Remover o import sem uso de `catchError`
-- [ ] Renomear `Response<T>` para `ApiResponse<T>` e exportar
-- [ ] Trocar o `Logger.log` estático por `new Logger(...)` com contexto
+- [x] Remover o import sem uso de `catchError`
+- [x] Renomear `Response<T>` para `ApiResponse<T>` e exportar
+- [x] Trocar o `Logger.log` estático por `new Logger(...)` com contexto

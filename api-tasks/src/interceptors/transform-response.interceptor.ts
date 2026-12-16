@@ -5,9 +5,9 @@ import {
   Logger,
   NestInterceptor,
 } from '@nestjs/common';
-import { catchError, map, Observable, tap } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
 
-interface Response<T> {
+export interface ApiResponse<T> {
   data: T;
   timestamp: string;
 }
@@ -15,12 +15,13 @@ interface Response<T> {
 @Injectable()
 export class TransformResponseInterceptor<T> implements NestInterceptor<
   T,
-  Response<T>
+  ApiResponse<T>
 > {
+  private readonly logger = new Logger('INTERCEPTOR');
   intercept(
     context: ExecutionContext,
     next: CallHandler<T>,
-  ): Observable<Response<T>> | Promise<Observable<Response<T>>> {
+  ): Observable<ApiResponse<T>> | Promise<Observable<ApiResponse<T>>> {
     const startTime = performance.now();
 
     return next.handle().pipe(
@@ -33,7 +34,7 @@ export class TransformResponseInterceptor<T> implements NestInterceptor<
       tap(() => {
         const now = performance.now();
         const duration = (now - startTime).toFixed(0);
-        Logger.log(`${duration} ms`);
+        this.logger.log(`${duration} ms`);
       }),
     );
   }
