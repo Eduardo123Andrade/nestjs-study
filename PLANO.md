@@ -28,7 +28,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 
 - [x] D1 — Middleware de logging (método, rota, tempo)
 - [x] D2 — Guard que exige header `x-api-key` (rota → controller)
-- [ ] D3 — Interceptor `{ data, timestamp }`
+- [x] D3 — Interceptor `{ data, timestamp }`
 - [ ] D4 — Exception filter customizado + exceções próprias
 - [ ] D5 — Decorator `@ApiKey()` / `@CurrentUser()`
 - [ ] D6 — Desenhar a ordem: middleware → guards → interceptors (antes) → pipes → handler → interceptors (depois) → filters (erro)
