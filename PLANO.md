@@ -27,7 +27,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 **Docs:** [Middleware](https://docs.nestjs.com/middleware) · [Guards](https://docs.nestjs.com/guards) · [Interceptors](https://docs.nestjs.com/interceptors) · [Pipes](https://docs.nestjs.com/pipes) · [Exception filters](https://docs.nestjs.com/exception-filters) · [Custom decorators](https://docs.nestjs.com/custom-decorators) · [Request lifecycle](https://docs.nestjs.com/faq/request-lifecycle)
 
 - [x] D1 — Middleware de logging (método, rota, tempo)
-- [ ] D2 — Guard que exige header `x-api-key` (rota → controller)
+- [x] D2 — Guard que exige header `x-api-key` (rota → controller)
 - [ ] D3 — Interceptor `{ data, timestamp }`
 - [ ] D4 — Exception filter customizado + exceções próprias
 - [ ] D5 — Decorator `@ApiKey()` / `@CurrentUser()`

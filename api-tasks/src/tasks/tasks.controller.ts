@@ -9,6 +9,7 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { TasksService } from './tasks.service.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
@@ -16,8 +17,10 @@ import { CreateTaskDto } from './dto/create-task.dto.js';
 import { ParamTaskIdDto } from './dto/param-task-id.dto.js';
 import { FilterTaskStatusDto } from './dto/filter-task-status.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
+import { ApiKeyGuard } from '../guards/api-key.guard.js';
 
 @Controller('tasks')
+@UseGuards(ApiKeyGuard)
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 

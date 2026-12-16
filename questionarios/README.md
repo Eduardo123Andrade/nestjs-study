@@ -13,3 +13,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 
 ## Semana 2 — Ciclo completo da requisição
 - [Dia 1 — Middleware de logging](semana-2/dia-1.md)
+- [Dia 2 — Guard com `x-api-key`](semana-2/dia-2.md)
