@@ -1,31 +1,32 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
-  HttpCode,
   Param,
   Patch,
   Post,
   Put,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { ApiKeyGuard } from '../guards/api-key.guard.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { FilterTaskStatusDto } from './dto/filter-task-status.dto.js';
 import { ParamTaskIdDto } from './dto/param-task-id.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
+import { DeleteDecorator } from '../decorators/delete.decorator.js';
+import { CurrentUser } from '../decorators/current-user.decorator.js';
 
 @Controller('tasks')
-@UseGuards(ApiKeyGuard)
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  getTasksByStatus(@Query() { status }: FilterTaskStatusDto) {
+  getTasksByStatus(
+    @Query() { status }: FilterTaskStatusDto,
+    @CurrentUser() user: any,
+  ) {
+    console.log({ user });
     return this.tasksService.getTasksByStatus(status);
   }
 
@@ -44,8 +45,7 @@ export class TasksController {
     return this.tasksService.createTask(taskData);
   }
 
-  @Delete(':id')
-  @HttpCode(204)
+  @DeleteDecorator()
   deleteTask(@Param() { id }: ParamTaskIdDto) {
     this.tasksService.deleteTask(id);
   }

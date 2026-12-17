@@ -30,7 +30,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D2 — Guard que exige header `x-api-key` (rota → controller)
 - [x] D3 — Interceptor `{ data, timestamp }`
 - [x] D4 — Exception filter customizado + exceções próprias
-- [ ] D5 — Decorator `@ApiKey()` / `@CurrentUser()`
+- [x] D5 — Decorator `@ApiKey()` / `@CurrentUser()`
 - [ ] D6 — Desenhar a ordem: middleware → guards → interceptors (antes) → pipes → handler → interceptors (depois) → filters (erro)
 - [ ] D7 — Validar o desenho com `console.log` em cada etapa
 

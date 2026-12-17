@@ -1,1 +1,1 @@
-export const API_KEY = 'valid-api-key';
+export const API_KEY_PREFIX = 'valid-api-key-';

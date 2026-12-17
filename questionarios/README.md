@@ -16,3 +16,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 2 — Guard com `x-api-key`](semana-2/dia-2.md)
 - [Dia 3 — Interceptor `{ data, timestamp }`](semana-2/dia-3.md)
 - [Dia 4 — Exception filters e exceções próprias](semana-2/dia-4.md)
+- [Dia 5 — Custom decorators (`@ApiKey`, `@CurrentUser`, `@Public`)](semana-2/dia-5.md)
