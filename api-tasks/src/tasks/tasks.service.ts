@@ -1,7 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Task, TaskStatus } from './entity/task.entity.js';
+import { Injectable } from '@nestjs/common';
+import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
+import { Task, TaskStatus } from './entity/task.entity.js';
+import { CanNotEditException } from '../errors/can-not-edit.error.js';
 
 @Injectable()
 export class TasksService {
@@ -20,7 +22,7 @@ export class TasksService {
     const index = this.findIndexById(id);
 
     if (index === -1) {
-      throw new NotFoundException(`Task ${id} not found`);
+      throw new TaskNotFoundException(id);
     }
 
     return index;
@@ -56,7 +58,7 @@ export class TasksService {
     const tasks = this.tasks.filter((task) => task.id !== id);
 
     if (tasks.length === this.tasks.length) {
-      throw new NotFoundException(`Task ${id} not found`);
+      throw new TaskNotFoundException(id);
     }
 
     this.tasks = tasks;
@@ -65,6 +67,10 @@ export class TasksService {
   updateTask(id: string, taskData: PatchTaskDto) {
     const index = this.findIndexByIdOrThrow(id);
     const task = this.tasks[index];
+
+    if (task.status === 'done') {
+      throw new CanNotEditException(task.status);
+    }
 
     const newTaskData: Task = {
       id: task.id,
