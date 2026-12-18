@@ -31,7 +31,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D3 — Interceptor `{ data, timestamp }`
 - [x] D4 — Exception filter customizado + exceções próprias
 - [x] D5 — Decorator `@ApiKey()` / `@CurrentUser()`
-- [ ] D6 — Desenhar a ordem: middleware → guards → interceptors (antes) → pipes → handler → interceptors (depois) → filters (erro)
+- [x] D6 — Desenhar a ordem: middleware → guards → interceptors (antes) → pipes → handler → interceptors (depois) → filters (erro)
 - [ ] D7 — Validar o desenho com `console.log` em cada etapa
 
 **Entrega:** diagrama + API com logging, auth por header e respostas padronizadas.
