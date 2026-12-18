@@ -15,18 +15,13 @@ import { PatchTaskDto } from './dto/patch-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
 import { DeleteDecorator } from '../decorators/delete.decorator.js';
-import { CurrentUser } from '../decorators/current-user.decorator.js';
 
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  getTasksByStatus(
-    @Query() { status }: FilterTaskStatusDto,
-    @CurrentUser() user: any,
-  ) {
-    console.log({ user });
+  getTasksByStatus(@Query() { status }: FilterTaskStatusDto) {
     return this.tasksService.getTasksByStatus(status);
   }
 

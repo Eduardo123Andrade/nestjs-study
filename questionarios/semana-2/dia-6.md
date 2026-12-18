@@ -330,6 +330,7 @@ O que faltava ou estava diferente:
 - **"Controller" como etapa separada** (Interceptors → Controller → validação → Handler, e Handler → Controller na volta): a classe do controller não é uma etapa do ciclo. O que roda é o **método** (o handler). A doc chama essa etapa de *Controller (method handler)*.
 - **Escopo de rota:** cada etapa tem até três níveis (global, controller, rota). Os pipes ainda têm um quarto, o de **parâmetro** (`@Param('id', ParseIntPipe)`).
 - **Filtros na ordem inversa:** os filtros procuram primeiro na **rota**, depois no controller, depois o global, e **só um** trata cada exceção. Entre os seus três filtros globais, o Nest escolhe pelo tipo do erro (`@Catch`), que foi o que você desenhou.
+- **Erro em pipe também passa pelos interceptors** (correção feita depois do Dia 7): só o middleware e o guard mandam o erro direto para o filtro. O erro de validação (400) e o erro lançado num interceptor de ida passam pelo caminho de erro dos interceptors de fora antes de chegar ao filtro. A primeira versão deste diagrama de referência mandava o erro do pipe direto ao filtro, e o teste 5 do Dia 7 mostrou que não é assim.
 - **Middleware também tem escopo:** primeiro o global (`app.use`), depois os de módulo (`configure(consumer)`), como o seu `LoggerMiddleware`.
 
 **Complemento:** o `@CurrentUser()` e o `@ApiKey()` não são pipes, mas são resolvidos **no mesmo momento**, quando o Nest monta os argumentos do handler. Por isso um pipe pode receber o valor deles (pergunta 4 do Dia 5).
@@ -349,8 +350,8 @@ flowchart TD
 
     MW -. erro .-> F
     G -. "erro / return false (403)" .-> F
-    II -. erro .-> F
-    P -. erro .-> F
+    II -. erro: só os interceptors de fora veem .-> IO
+    P -. erro .-> IO
     H -. erro .-> IO
     S -. erro .-> IO
     IO -. erro não tratado .-> F["Exception filters<br/>rota → controller → global<br/>só um trata (escolha por @Catch)"]
