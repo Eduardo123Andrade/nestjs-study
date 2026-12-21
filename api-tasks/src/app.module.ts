@@ -1,16 +1,28 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { validate } from './config/env.validation.js';
+import { appConfig } from './config/index.js';
+import { DefaultExceptionFilter } from './filters/default.filter.js';
+import { DomainFilter } from './filters/domain-exception.filter.js';
+import { HttpExceptionFilter } from './filters/http-exception.filter.js';
+import { ApiKeyGuard } from './guards/api-key.guard.js';
+import { TransformResponseInterceptor } from './interceptors/transform-response.interceptor.js';
 import { LoggerMiddleware } from './middlewares/logger.middleware.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
-import { TransformResponseInterceptor } from './interceptors/transform-response.interceptor.js';
-import { HttpExceptionFilter } from './filters/http-exception.filter.js';
-import { DomainFilter } from './filters/domain-exception.filter.js';
-import { DefaultExceptionFilter } from './filters/default.filter.js';
-import { ApiKeyGuard } from './guards/api-key.guard.js';
 
 @Module({
-  imports: [TasksModule, ReportsModule],
+  imports: [
+    ConfigModule.forRoot({
+      validate: validate,
+      load: [appConfig],
+      envFilePath: '.env',
+      isGlobal: true,
+    }),
+    TasksModule,
+    ReportsModule,
+  ],
   providers: [
     {
       provide: APP_INTERCEPTOR,

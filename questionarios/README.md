@@ -19,3 +19,6 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 5 — Custom decorators (`@ApiKey`, `@CurrentUser`, `@Public`)](semana-2/dia-5.md)
 - [Dia 6 — Ordem do ciclo da requisição (diagrama)](semana-2/dia-6.md)
 - [Dia 7 — Validar o desenho com `console.log`](semana-2/dia-7.md)
+
+## Semana 3 — Configuração e banco de dados
+- [Dia 1 — `@nestjs/config`, `.env` e validação do env](semana-3/dia-1.md)
