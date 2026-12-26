@@ -22,3 +22,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 
 ## Semana 3 — Configuração e banco de dados
 - [Dia 1 — `@nestjs/config`, `.env` e validação do env](semana-3/dia-1.md)
+- [Dia 2 — PostgreSQL via Docker Compose + Prisma conectado](semana-3/dia-2.md)

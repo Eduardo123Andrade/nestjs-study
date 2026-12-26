@@ -11,6 +11,7 @@ import { TransformResponseInterceptor } from './interceptors/transform-response.
 import { LoggerMiddleware } from './middlewares/logger.middleware.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { TasksModule } from './tasks/tasks.module.js';
     }),
     TasksModule,
     ReportsModule,
+    PrismaModule,
   ],
   providers: [
     {

@@ -15,6 +15,9 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
+
+  app.enableShutdownHooks();
+
   await app.listen(appCfg.port).then(() => {
     console.log(`Application is running on: http://localhost:${appCfg.port}`);
   });

@@ -8,7 +8,9 @@ Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Vitest, oxl
 ## Rodando
 
 ```bash
-pnpm install
+cp .env.example .env
+docker compose -f docker-compose.dev.yml up -d --wait   # Postgres em localhost:5450
+pnpm install          # também gera o client do Prisma
 pnpm start:dev        # http://localhost:3000 (ou $PORT)
 ```
 

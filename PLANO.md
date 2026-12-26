@@ -42,7 +42,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 **Docs:** [Configuration](https://docs.nestjs.com/techniques/configuration) · [Prisma recipe](https://docs.nestjs.com/recipes/prisma) · [Prisma docs](https://www.prisma.io/docs)
 
 - [x] D1 — `@nestjs/config`, `.env`, schema de validação (Joi ou Zod)
-- [ ] D2 — PostgreSQL via Docker Compose + Prisma conectado
+- [x] D2 — PostgreSQL via Docker Compose + Prisma conectado
 - [ ] D3 — Model `Task` + primeira migration
 - [ ] D4 — Trocar array por repositório com banco (mesma interface do service)
 - [ ] D5 — Model `User` + relação 1:N com `Task`
