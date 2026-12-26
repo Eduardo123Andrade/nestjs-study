@@ -1,6 +1,7 @@
 import {
   Inject,
   Injectable,
+  Logger,
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
@@ -14,6 +15,8 @@ export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
+  private readonly logger = new Logger(PrismaService.name);
+
   constructor(
     @Inject(appConfig.KEY)
     appCfg: ConfigType<typeof appConfig>,
@@ -29,6 +32,6 @@ export class PrismaService
 
   async onModuleDestroy() {
     await this.$disconnect();
-    console.log('bye');
+    this.logger.log('Database connection closed');
   }
 }
