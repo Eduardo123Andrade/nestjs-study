@@ -11,3 +11,19 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum TaskStatus {
+  open
+  done
+  in_progress
+}
+
+model Task {
+  id        String     @id @default(uuid()) @db.Uuid
+  title     String     @db.VarChar(15)
+  status    TaskStatus @default(open)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt() @map("updated_at")
+
+  @@map("tasks")
+}

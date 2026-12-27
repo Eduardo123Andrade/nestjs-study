@@ -11,6 +11,7 @@ Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Vitest, oxl
 cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d --wait   # Postgres em localhost:5450
 pnpm install          # também gera o client do Prisma
+pnpm prisma migrate dev   # aplica as migrations
 pnpm start:dev        # http://localhost:3000 (ou $PORT)
 ```
 
