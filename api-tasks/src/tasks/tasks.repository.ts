@@ -16,6 +16,7 @@ export class TasksRepository implements ITaskRepository {
       id: data.id,
       title: data.title,
       status: data.status,
+      userId: data.userId,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
     });
@@ -27,6 +28,7 @@ export class TasksRepository implements ITaskRepository {
         title: taskData.title,
         id: taskData.id,
         status: taskData.status,
+        userId: taskData.userId,
         createdAt: taskData.createdAt,
         updatedAt: taskData.updatedAt,
       },
@@ -40,6 +42,7 @@ export class TasksRepository implements ITaskRepository {
       .update({
         where: {
           id,
+          userId: data.userId,
           status: {
             not: 'done',
           },
@@ -53,7 +56,7 @@ export class TasksRepository implements ITaskRepository {
       .catch(async (error) => {
         if (error instanceof PrismaClientKnownRequestError) {
           if (error.code === 'P2025') {
-            const task = await this.getTaskById(id);
+            const task = await this.getTaskById(id, data.userId);
 
             if (!task) {
               throw new TaskNotFoundException(id);
@@ -68,9 +71,9 @@ export class TasksRepository implements ITaskRepository {
     return this.formatResponseTask(updatedTask);
   }
 
-  async getTaskById(id: string): Promise<Task | null> {
+  async getTaskById(id: string, userId: string): Promise<Task | null> {
     const foundTask = await this.prismaService.task.findFirst({
-      where: { id },
+      where: { id, userId },
     });
 
     if (!foundTask) return null;
@@ -78,9 +81,9 @@ export class TasksRepository implements ITaskRepository {
     return this.formatResponseTask(foundTask);
   }
 
-  async getTasksByStatus(status?: TaskStatus): Promise<Task[]> {
+  async getTasksByStatus(userId: string, status?: TaskStatus): Promise<Task[]> {
     const foundTasks = await this.prismaService.task.findMany({
-      where: { status },
+      where: { userId, status },
     });
 
     return foundTasks.map(this.formatResponseTask);
@@ -92,10 +95,18 @@ export class TasksRepository implements ITaskRepository {
     return quantity;
   }
 
-  async deleteTask(id: string): Promise<void> {
+  async getStatsByUser(userId: string): Promise<number> {
+    const quantity = await this.prismaService.task.count({
+      where: { userId },
+    });
+
+    return quantity;
+  }
+
+  async deleteTask(id: string, userId: string): Promise<void> {
     await this.prismaService.task
       .delete({
-        where: { id },
+        where: { id, userId },
       })
       .catch((error) => {
         throw this.handleError(error, id);

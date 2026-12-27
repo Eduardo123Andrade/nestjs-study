@@ -25,3 +25,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 2 — PostgreSQL via Docker Compose + Prisma conectado](semana-3/dia-2.md)
 - [Dia 3 — Model `Task` + primeira migration](semana-3/dia-3.md)
 - [Dia 4 — Trocar o array por um repositório com banco](semana-3/dia-4.md)
+- [Dia 5 — Model `User` + relação 1:N com `Task`](semana-3/dia-5.md)

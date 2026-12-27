@@ -15,8 +15,8 @@ export class TasksService {
     private readonly taskRepository: ITaskRepository,
   ) {}
 
-  async getTasksByStatus(status?: TaskStatus) {
-    return await this.taskRepository.getTasksByStatus(status);
+  async getTasksByStatus(userId: string, status?: TaskStatus) {
+    return await this.taskRepository.getTasksByStatus(userId, status);
   }
 
   async getStats() {
@@ -24,8 +24,13 @@ export class TasksService {
     return { total };
   }
 
-  async getTaskById(id: string) {
-    const task = await this.taskRepository.getTaskById(id);
+  async getStatsByUser(userId: string) {
+    const total = await this.taskRepository.getStatsByUser(userId);
+    return { total };
+  }
+
+  async getTaskById(id: string, userId: string) {
+    const task = await this.taskRepository.getTaskById(id, userId);
 
     if (!task) {
       throw new TaskNotFoundException(id);
@@ -34,19 +39,19 @@ export class TasksService {
     return task;
   }
 
-  async createTask(taskData: CreateTaskDto) {
-    const task = Task.create(taskData.title);
+  async createTask(taskData: CreateTaskDto, userId: string) {
+    const task = Task.create(taskData.title, userId);
     const createdTask = await this.taskRepository.createTask(task);
 
     return createdTask;
   }
 
-  async deleteTask(id: string) {
-    await this.taskRepository.deleteTask(id);
+  async deleteTask(id: string, userId: string) {
+    await this.taskRepository.deleteTask(id, userId);
   }
 
-  async updateTask(id: string, taskData: PatchTaskDto) {
-    const foundTask = await this.taskRepository.getTaskById(id);
+  async updateTask(id: string, userId: string, taskData: PatchTaskDto) {
+    const foundTask = await this.taskRepository.getTaskById(id, userId);
 
     if (!foundTask) {
       throw new TaskNotFoundException(id);

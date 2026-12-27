@@ -99,3 +99,5 @@ Não respondi na hora. **Resposta:** o repositório sempre grava `title` **e** `
 ## Limitação conhecida
 
 Em edições simultâneas de uma task ainda não concluída, vale a última gravação, e a outra se perde.
+
+O `updateTask` também ficou ruim: quando o filtro do `UPDATE` não encontra a task, é preciso buscá-la de novo só para saber o motivo. A refatoração, com lock ou outra abordagem, ficou para o D7.

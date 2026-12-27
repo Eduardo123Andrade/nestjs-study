@@ -1,7 +1,7 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 3, Dia 4): CRUD com validação e dados no PostgreSQL, via Prisma.
+Estado atual (Semana 3, Dia 5): CRUD com validação, dados no PostgreSQL via Prisma, e cada usuário acessa só as próprias tarefas.
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
@@ -12,6 +12,7 @@ cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d --wait   # Postgres em localhost:5450
 pnpm install          # também gera o client do Prisma
 pnpm prisma migrate dev   # aplica as migrations
+pnpm prisma db seed       # cria os três usuários de teste
 pnpm start:dev        # http://localhost:3000 (ou $PORT)
 ```
 
@@ -50,6 +51,7 @@ class Task {
   id: string;                                // UUID v7, gerado pela entidade
   title: string;
   status: 'open' | 'in_progress' | 'done';
+  userId: string;                            // dono, definido na criação
   createdAt: Date;
   updatedAt: Date;
 }
@@ -57,16 +59,18 @@ class Task {
 
 ## Rotas
 
+Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` ou `-3`, um por usuário). Sem ele, `401`. Só `/reports/summary` é pública.
+
 | Método | Rota | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
-| `GET` | `/tasks` | query opcional `?status=` | `200` lista | `400` status inválido |
-| `GET` | `/tasks/stats` | — | `200` `{ total }` | — |
+| `GET` | `/tasks` | query opcional `?status=` | `200` lista do usuário | `400` status inválido |
+| `GET` | `/tasks/stats` | — | `200` `{ total }` do usuário | — |
 | `GET` | `/tasks/:id` | — | `200` tarefa | `400` id inválido · `404` |
 | `POST` | `/tasks` | `{ title }` | `201` tarefa criada com `status: "open"` | `400` |
 | `PUT` | `/tasks/:id` | `{ title, status }` — **ambos obrigatórios** | `200` tarefa | `400` · `404` · `409` tarefa `done` |
 | `PATCH` | `/tasks/:id` | `{ title?, status? }` | `200` tarefa | `400` · `404` · `409` tarefa `done` |
 | `DELETE` | `/tasks/:id` | — | `204` sem corpo | `400` id inválido · `404` |
-| `GET` | `/reports/summary` | — | `200` `{ total }` | — |
+| `GET` | `/reports/summary` | — | `200` `{ total }` do sistema | — |
 
 ## Regras de validação
 
@@ -80,9 +84,13 @@ Aplicadas pelo `ValidationPipe` global (`transform`, `whitelist`, `forbidNonWhit
 
 Comportamentos de contrato a notar:
 
-- **Campo não declarado no DTO → `400`** (`forbidNonWhitelisted`). Isso inclui tentar enviar `id` no corpo.
+- **Campo não declarado no DTO → `400`** (`forbidNonWhitelisted`). Isso inclui tentar enviar `id` ou `userId` no corpo.
+- **Tarefa de outro usuário → `404`**, igual a um id inexistente, para não revelar que ela existe.
 - **`DELETE` de tarefa inexistente → `404`**, consistente com `GET`/`PUT`/`PATCH` (escolha consciente em vez de DELETE idempotente com `204`).
-- Erros seguem o formato padrão do Nest:
+- Erros seguem o envelope dos exception filters:
   ```json
-  { "statusCode": 400, "message": ["title should not be empty"], "error": "Bad Request" }
+  {
+    "error": { "statusCode": 400, "message": "Bad Request Exception", "errors": ["title should not be empty"], "path": "/tasks" },
+    "timestamp": "2026-12-27T19:31:07.364Z"
+  }
   ```

@@ -18,12 +18,25 @@ enum TaskStatus {
   in_progress
 }
 
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt() @map("updated_at")
+
+  tasks Task[]
+
+  @@map("users")
+}
+
 model Task {
   id        String     @id @default(uuid()) @db.Uuid
   title     String     @db.VarChar(15)
   status    TaskStatus @default(open)
   createdAt DateTime   @default(now()) @map("created_at")
   updatedAt DateTime   @updatedAt() @map("updated_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String     @map("user_id") @db.Uuid
 
   @@map("tasks")
 }

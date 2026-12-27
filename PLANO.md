@@ -45,9 +45,10 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D2 — PostgreSQL via Docker Compose + Prisma conectado
 - [x] D3 — Model `Task` + primeira migration
 - [x] D4 — Trocar array por repositório com banco (mesma interface do service)
-- [ ] D5 — Model `User` + relação 1:N com `Task`
+- [x] D5 — Model `User` + relação 1:N com `Task`
 - [ ] D6 — Paginação e filtros com query DTOs
 - [ ] D7 — Revisar queries geradas (log do Prisma), índices, N+1
+  - [ ] Refatorar o `updateTask` com lock (ou outra abordagem): eliminar a segunda busca após o `P2025`, o `status: { not: 'done' }` no `where` e o lost update
 
 **Entrega:** banco real, relações, paginação, config por ambiente.
 **Autoavaliação:** o que acontece se o `.env` estiver sem `DATABASE_URL`? A app falha cedo?
@@ -61,7 +62,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D3 — Estratégia JWT (`@nestjs/passport`) + guard
 - [ ] D4 — Guard global + decorator `@Public()`
 - [ ] D5 — Roles (ADMIN/USER) com guard que lê metadados
-- [ ] D6 — Cada usuário só vê/altera as próprias tarefas (testar manualmente)
+- [ ] D6 — Cada usuário só vê/altera as próprias tarefas (testar manualmente) — *adiantado na S3D5; revisar com JWT e roles*
 - [ ] D7 — helmet, CORS, `@nestjs/throttler`
 
 **Entrega:** JWT, roles e isolamento de dados por usuário.

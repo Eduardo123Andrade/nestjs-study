@@ -24,7 +24,6 @@ export class PrismaService
     const adapter = new PrismaPg(appCfg.databaseUrl);
     super({ adapter });
   }
-
   async onModuleInit() {
     await this.$connect();
     await this.$queryRaw`SELECT 1;`;

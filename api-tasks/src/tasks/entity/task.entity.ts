@@ -13,6 +13,16 @@ interface FromDb {
   id: string;
   title: string;
   status: TaskStatus;
+  userId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface CreateTask {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  userId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,38 +31,42 @@ export class Task {
   readonly id: string;
   readonly title: string;
   readonly status: TaskStatus;
+  readonly userId: string;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
-  private constructor(
-    id: string,
-    title: string,
-    status: TaskStatus,
-    createdAt: Date,
-    updatedAt: Date,
-  ) {
-    this.id = id;
-    this.title = title;
-    this.status = status;
-    this.createdAt = createdAt;
-    this.updatedAt = updatedAt;
+  private constructor(data: CreateTask) {
+    this.id = data.id;
+    this.title = data.title;
+    this.status = data.status;
+    this.createdAt = data.createdAt;
+    this.updatedAt = data.updatedAt;
+    this.userId = data.userId;
   }
 
-  public static create(title: string) {
+  public static create(title: string, userId: string) {
     const id = generateUuid();
     const status: TaskStatus = 'open';
 
-    return new Task(id, title, status, new Date(), new Date());
+    return new Task({
+      id,
+      status,
+      title,
+      userId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
   }
 
   public static createFromDatabase(data: FromDb) {
-    return new Task(
-      data.id,
-      data.title,
-      data.status,
-      data.createdAt,
-      data.updatedAt,
-    );
+    return new Task({
+      id: data.id,
+      title: data.title,
+      status: data.status,
+      userId: data.userId,
+      createdAt: data.createdAt,
+      updatedAt: data.updatedAt,
+    });
   }
 
   public update(data: TaskUpdate) {
@@ -63,6 +77,13 @@ export class Task {
     const status = data.status ?? this.status;
     const title = data.title ?? this.title;
 
-    return new Task(this.id, title, status, this.createdAt, new Date());
+    return new Task({
+      id: this.id,
+      status,
+      title,
+      userId: this.userId,
+      createdAt: this.createdAt,
+      updatedAt: new Date(),
+    });
   }
 }
