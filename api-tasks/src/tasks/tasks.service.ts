@@ -1,85 +1,67 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
 import { Task, TaskStatus } from './entity/task.entity.js';
-import { CanNotEditException } from '../errors/can-not-edit.error.js';
+import {
+  type ITaskRepository,
+  TASK_REPOSITORY_TOKEN,
+} from './interfaces/task-repository.interface.js';
 
 @Injectable()
 export class TasksService {
-  private tasks: Task[] = [
-    { id: '1', title: 'task 1', status: 'open' },
-    { id: '2', title: 'task 2', status: 'in_progress' },
-    { id: '3', title: 'task 3', status: 'done' },
-  ];
-  private taskId = 3;
+  constructor(
+    @Inject(TASK_REPOSITORY_TOKEN)
+    private readonly taskRepository: ITaskRepository,
+  ) {}
 
-  private findIndexById(id: string) {
-    return this.tasks.findIndex((item) => item.id === id);
+  async getTasksByStatus(status?: TaskStatus) {
+    return await this.taskRepository.getTasksByStatus(status);
   }
 
-  private findIndexByIdOrThrow(id: string) {
-    const index = this.findIndexById(id);
+  async getStats() {
+    const total = await this.taskRepository.getStats();
+    return { total };
+  }
 
-    if (index === -1) {
+  async getTaskById(id: string) {
+    const task = await this.taskRepository.getTaskById(id);
+
+    if (!task) {
       throw new TaskNotFoundException(id);
     }
 
-    return index;
+    return task;
   }
 
-  getTasksByStatus(status?: TaskStatus) {
-    return this.tasks.filter((task) => !status || task.status === status);
+  async createTask(taskData: CreateTaskDto) {
+    const task = Task.create(taskData.title);
+    const createdTask = await this.taskRepository.createTask(task);
+
+    return createdTask;
   }
 
-  getStats() {
-    return { total: this.tasks.length };
+  async deleteTask(id: string) {
+    await this.taskRepository.deleteTask(id);
   }
 
-  getTaskById(id: string) {
-    const index = this.findIndexByIdOrThrow(id);
-    return this.tasks[index];
-  }
+  async updateTask(id: string, taskData: PatchTaskDto) {
+    const foundTask = await this.taskRepository.getTaskById(id);
 
-  createTask(taskData: CreateTaskDto) {
-    this.taskId++;
-    const newTask: Task = {
-      id: `${this.taskId}`,
+    if (!foundTask) {
+      throw new TaskNotFoundException(id);
+    }
+
+    const updatedTask = foundTask.update({
       title: taskData.title,
-      status: 'open',
-    };
+      status: taskData.status,
+    });
 
-    this.tasks.push(newTask);
+    const updatedTaskFromDb = await this.taskRepository.updateTask(
+      updatedTask.id,
+      updatedTask,
+    );
 
-    return newTask;
-  }
-
-  deleteTask(id: string) {
-    const tasks = this.tasks.filter((task) => task.id !== id);
-
-    if (tasks.length === this.tasks.length) {
-      throw new TaskNotFoundException(id);
-    }
-
-    this.tasks = tasks;
-  }
-
-  updateTask(id: string, taskData: PatchTaskDto) {
-    const index = this.findIndexByIdOrThrow(id);
-    const task = this.tasks[index];
-
-    if (task.status === 'done') {
-      throw new CanNotEditException(task.status);
-    }
-
-    const newTaskData: Task = {
-      id: task.id,
-      status: taskData.status ?? task.status,
-      title: taskData.title ?? task.title,
-    };
-
-    this.tasks[index] = newTaskData;
-
-    return newTaskData;
+    return updatedTaskFromDb;
   }
 }

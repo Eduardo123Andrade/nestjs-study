@@ -1,9 +1,9 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (fim da Semana 1): CRUD com validação, dados **em memória** — reiniciar a API restaura as 3 tarefas iniciais.
+Estado atual (Semana 3, Dia 4): CRUD com validação e dados no PostgreSQL, via Prisma.
 
-Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Vitest, oxlint, pnpm.
+Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
 ## Rodando
 
@@ -33,8 +33,10 @@ src/
 ├── tasks/
 │   ├── tasks.module.ts     # exporta TasksService
 │   ├── tasks.controller.ts
-│   ├── tasks.service.ts    # array em memória
-│   ├── entity/task.entity.ts
+│   ├── tasks.service.ts    # orquestra: busca, chama a entidade, salva
+│   ├── tasks.repository.ts # acesso ao banco (Prisma) e conversão linha ↔ Task
+│   ├── interfaces/         # contrato do repositório + token de injeção
+│   ├── entity/task.entity.ts # classe Task, com as regras de negócio
 │   ├── dto/                # create, update (PUT), patch, param-task-id, filter-task-status
 │   └── decorators/         # @IsTitle() (applyDecorators)
 ├── reports/                # consome TasksService exportado
@@ -44,10 +46,12 @@ src/
 ## Modelo
 
 ```ts
-interface Task {
-  id: string;                                // gerado pela API, sequencial
+class Task {
+  id: string;                                // UUID v7, gerado pela entidade
   title: string;
   status: 'open' | 'in_progress' | 'done';
+  createdAt: Date;
+  updatedAt: Date;
 }
 ```
 
@@ -59,8 +63,8 @@ interface Task {
 | `GET` | `/tasks/stats` | — | `200` `{ total }` | — |
 | `GET` | `/tasks/:id` | — | `200` tarefa | `400` id inválido · `404` |
 | `POST` | `/tasks` | `{ title }` | `201` tarefa criada com `status: "open"` | `400` |
-| `PUT` | `/tasks/:id` | `{ title, status }` — **ambos obrigatórios** | `200` tarefa | `400` · `404` |
-| `PATCH` | `/tasks/:id` | `{ title?, status? }` | `200` tarefa | `400` · `404` |
+| `PUT` | `/tasks/:id` | `{ title, status }` — **ambos obrigatórios** | `200` tarefa | `400` · `404` · `409` tarefa `done` |
+| `PATCH` | `/tasks/:id` | `{ title?, status? }` | `200` tarefa | `400` · `404` · `409` tarefa `done` |
 | `DELETE` | `/tasks/:id` | — | `204` sem corpo | `400` id inválido · `404` |
 | `GET` | `/reports/summary` | — | `200` `{ total }` | — |
 
@@ -72,7 +76,7 @@ Aplicadas pelo `ValidationPipe` global (`transform`, `whitelist`, `forbidNonWhit
 |---|---|
 | `title` | string, não vazia, até 15 caracteres (números **não** são convertidos: `123` → 400) |
 | `status` | um de `open`, `in_progress`, `done` |
-| `:id` | string numérica inteira > 0 (`0`, `-1`, `abc`, `1.5` → 400) |
+| `:id` | UUID v7 (`1`, `abc`, UUID v4 → 400) |
 
 Comportamentos de contrato a notar:
 

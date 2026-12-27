@@ -44,7 +44,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D1 — `@nestjs/config`, `.env`, schema de validação (Joi ou Zod)
 - [x] D2 — PostgreSQL via Docker Compose + Prisma conectado
 - [x] D3 — Model `Task` + primeira migration
-- [ ] D4 — Trocar array por repositório com banco (mesma interface do service)
+- [x] D4 — Trocar array por repositório com banco (mesma interface do service)
 - [ ] D5 — Model `User` + relação 1:N com `Task`
 - [ ] D6 — Paginação e filtros com query DTOs
 - [ ] D7 — Revisar queries geradas (log do Prisma), índices, N+1

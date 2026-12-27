@@ -21,40 +21,43 @@ export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  getTasksByStatus(@Query() { status }: FilterTaskStatusDto) {
-    return this.tasksService.getTasksByStatus(status);
+  async getTasksByStatus(@Query() { status }: FilterTaskStatusDto) {
+    return await this.tasksService.getTasksByStatus(status);
   }
 
   @Get('stats')
-  getStats() {
-    return this.tasksService.getStats();
+  async getStats() {
+    return await this.tasksService.getStats();
   }
 
   @Get(':id')
-  getTaskById(@Param() { id }: ParamTaskIdDto) {
-    return this.tasksService.getTaskById(id);
+  async getTaskById(@Param() { id }: ParamTaskIdDto) {
+    return await this.tasksService.getTaskById(id);
   }
 
   @Post()
-  createTask(@Body() taskData: CreateTaskDto) {
-    return this.tasksService.createTask(taskData);
+  async createTask(@Body() taskData: CreateTaskDto) {
+    return await this.tasksService.createTask(taskData);
   }
 
   @DeleteDecorator()
-  deleteTask(@Param() { id }: ParamTaskIdDto) {
-    this.tasksService.deleteTask(id);
+  async deleteTask(@Param() { id }: ParamTaskIdDto) {
+    await this.tasksService.deleteTask(id);
   }
 
   @Patch(':id')
-  updatePartiallyTask(
+  async updatePartiallyTask(
     @Param() { id }: ParamTaskIdDto,
     @Body() taskData: PatchTaskDto,
   ) {
-    return this.tasksService.updateTask(id, taskData);
+    return await this.tasksService.updateTask(id, taskData);
   }
 
   @Put(':id')
-  updateTask(@Param() { id }: ParamTaskIdDto, @Body() taskData: UpdateTaskDto) {
-    return this.tasksService.updateTask(id, taskData);
+  async updateTask(
+    @Param() { id }: ParamTaskIdDto,
+    @Body() taskData: UpdateTaskDto,
+  ) {
+    return await this.tasksService.updateTask(id, taskData);
   }
 }

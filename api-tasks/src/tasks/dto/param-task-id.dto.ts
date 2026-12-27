@@ -1,10 +1,6 @@
-import { IsNumberString, Matches } from 'class-validator';
+import { IsUUID } from 'class-validator';
 
 export class ParamTaskIdDto {
-  @IsNumberString()
-  @Matches(/^[1-9]\d*$/, {
-    message:
-      'O valor deve ser uma string numérica inteira e positiva (maior que 0)',
-  })
+  @IsUUID('7')
   id: string;
 }
