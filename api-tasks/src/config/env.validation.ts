@@ -1,5 +1,13 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+import {
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsUrl,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
 
 enum Environment {
   Development = 'development',
@@ -22,6 +30,9 @@ class EnvironmentVariables {
     require_tld: false,
   })
   DATABASE_URL: string;
+
+  @IsIn(['true', 'false'])
+  LOG_QUERIES: 'true' | 'false' = 'false';
 }
 
 export function validate(config: Record<string, unknown>) {

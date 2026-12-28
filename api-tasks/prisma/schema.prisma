@@ -37,6 +37,8 @@ model Task {
   updatedAt DateTime   @updatedAt() @map("updated_at")
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String     @map("user_id") @db.Uuid
+  version   Int        @default(1)
 
+  @@index([userId, createdAt, id])
   @@map("tasks")
 }

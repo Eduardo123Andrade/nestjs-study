@@ -16,6 +16,7 @@ interface FromDb {
   userId: string;
   createdAt: Date;
   updatedAt: Date;
+  version: number;
 }
 
 interface CreateTask {
@@ -25,6 +26,7 @@ interface CreateTask {
   userId: string;
   createdAt: Date;
   updatedAt: Date;
+  version: number;
 }
 
 export class Task {
@@ -34,6 +36,7 @@ export class Task {
   readonly userId: string;
   readonly createdAt: Date;
   readonly updatedAt: Date;
+  readonly version: number;
 
   private constructor(data: CreateTask) {
     this.id = data.id;
@@ -42,6 +45,7 @@ export class Task {
     this.createdAt = data.createdAt;
     this.updatedAt = data.updatedAt;
     this.userId = data.userId;
+    this.version = data.version;
   }
 
   public static create(title: string, userId: string) {
@@ -55,6 +59,7 @@ export class Task {
       userId,
       createdAt: new Date(),
       updatedAt: new Date(),
+      version: 1,
     });
   }
 
@@ -66,6 +71,7 @@ export class Task {
       userId: data.userId,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
+      version: data.version,
     });
   }
 
@@ -84,6 +90,7 @@ export class Task {
       userId: this.userId,
       createdAt: this.createdAt,
       updatedAt: new Date(),
+      version: this.version,
     });
   }
 }

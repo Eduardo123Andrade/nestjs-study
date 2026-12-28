@@ -47,8 +47,8 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D4 — Trocar array por repositório com banco (mesma interface do service)
 - [x] D5 — Model `User` + relação 1:N com `Task`
 - [x] D6 — Paginação e filtros com query DTOs
-- [ ] D7 — Revisar queries geradas (log do Prisma), índices, N+1
-  - [ ] Refatorar o `updateTask` com lock (ou outra abordagem): eliminar a segunda busca após o `P2025`, o `status: { not: 'done' }` no `where` e o lost update
+- [x] D7 — Revisar queries geradas (log do Prisma), índices, N+1
+  - [x] Refatorar o `updateTask` com lock (ou outra abordagem): eliminar a segunda busca após o `P2025`, o `status: { not: 'done' }` no `where` e o lost update
 
 **Entrega:** banco real, relações, paginação, config por ambiente.
 **Autoavaliação:** o que acontece se o `.env` estiver sem `DATABASE_URL`? A app falha cedo?

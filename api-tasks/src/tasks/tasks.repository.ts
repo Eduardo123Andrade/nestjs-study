@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
-import { CanNotEditException } from '../errors/can-not-edit.error.js';
 import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
 import { Prisma, Task as PrismaTask } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Task } from './entity/task.entity.js';
 import { ListTasksParams } from './interfaces/list-task-params.interface.js';
 import { ITaskRepository } from './interfaces/task-repository.interface.js';
+import { TaskConflictException } from '../errors/task-conflict.error.js';
 
 @Injectable()
 export class TasksRepository implements ITaskRepository {
@@ -20,6 +20,7 @@ export class TasksRepository implements ITaskRepository {
       userId: data.userId,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
+      version: data.version,
     });
   }
 
@@ -44,28 +45,24 @@ export class TasksRepository implements ITaskRepository {
         where: {
           id,
           userId: data.userId,
-          status: {
-            not: 'done',
-          },
+          version: data.version,
         },
         data: {
           title: data.title,
           status: data.status,
           updatedAt: data.updatedAt,
+          version: {
+            increment: 1,
+          },
         },
       })
-      .catch(async (error) => {
+      .catch((error) => {
         if (error instanceof PrismaClientKnownRequestError) {
           if (error.code === 'P2025') {
-            const task = await this.getTaskById(id, data.userId);
-
-            if (!task) {
-              throw new TaskNotFoundException(id);
-            }
-
-            throw new CanNotEditException('done');
+            throw new TaskConflictException(data.id);
           }
         }
+
         throw error;
       });
 

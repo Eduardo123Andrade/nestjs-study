@@ -8,12 +8,16 @@ import {
 import type { Request, Response } from 'express';
 import { CanNotEditException } from '../errors/can-not-edit.error.js';
 import { sendError } from './error-response.js';
+import { TaskConflictException } from '../errors/task-conflict.error.js';
 
-@Catch(CanNotEditException)
+@Catch(CanNotEditException, TaskConflictException)
 export class DomainFilter implements ExceptionFilter {
   private readonly logger = new Logger(DomainFilter.name);
 
-  catch(exception: CanNotEditException, host: ArgumentsHost) {
+  catch(
+    exception: CanNotEditException | TaskConflictException,
+    host: ArgumentsHost,
+  ) {
     const context = host.switchToHttp();
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();

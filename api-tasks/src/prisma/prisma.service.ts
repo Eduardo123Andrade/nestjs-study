@@ -8,11 +8,15 @@ import {
 import { type ConfigType } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { appConfig } from '../config/index.js';
-import { PrismaClient } from '../generated/prisma/client.js';
+import { Prisma, PrismaClient } from '../generated/prisma/client.js';
+
+type PrismaOptionsWithQueryLog = Prisma.PrismaClientOptions & {
+  log: { emit: 'event'; level: 'query' }[];
+};
 
 @Injectable()
 export class PrismaService
-  extends PrismaClient
+  extends PrismaClient<PrismaOptionsWithQueryLog>
   implements OnModuleInit, OnModuleDestroy
 {
   private readonly logger = new Logger(PrismaService.name);
@@ -22,7 +26,15 @@ export class PrismaService
     appCfg: ConfigType<typeof appConfig>,
   ) {
     const adapter = new PrismaPg(appCfg.databaseUrl);
-    super({ adapter });
+
+    super({
+      adapter,
+      log: appCfg.logQueries ? [{ emit: 'event', level: 'query' }] : [],
+    });
+
+    this.$on('query', (event) => {
+      this.logger.debug(`${event.query} ${event.params} ${event.duration}ms`);
+    });
   }
   async onModuleInit() {
     await this.$connect();

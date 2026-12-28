@@ -1,7 +1,7 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 3, Dia 5): CRUD com validação, dados no PostgreSQL via Prisma, e cada usuário acessa só as próprias tarefas.
+Estado atual (Semana 3, Dia 7): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, e cada usuário acessa só as próprias tarefas.
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
@@ -15,6 +15,8 @@ pnpm prisma migrate dev   # aplica as migrations
 pnpm prisma db seed       # cria os três usuários de teste
 pnpm start:dev        # http://localhost:3000 (ou $PORT)
 ```
+
+Com `LOG_QUERIES=true` no `.env`, cada query aparece no terminal com SQL, parâmetros e duração. Deixe `false` em produção: os parâmetros podem ter dados sensíveis.
 
 | Script | O que faz |
 |---|---|
@@ -55,6 +57,7 @@ class Task {
   userId: string;                            // dono, definido na criação
   createdAt: Date;
   updatedAt: Date;
+  version: number;                           // lock otimista, sobe a cada edição
 }
 ```
 
@@ -68,8 +71,8 @@ Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` 
 | `GET` | `/tasks/stats` | — | `200` `{ total }` do usuário | — |
 | `GET` | `/tasks/:id` | — | `200` tarefa | `400` id inválido · `404` |
 | `POST` | `/tasks` | `{ title }` | `201` tarefa criada com `status: "open"` | `400` |
-| `PUT` | `/tasks/:id` | `{ title, status }` — **ambos obrigatórios** | `200` tarefa | `400` · `404` · `409` tarefa `done` |
-| `PATCH` | `/tasks/:id` | `{ title?, status? }` | `200` tarefa | `400` · `404` · `409` tarefa `done` |
+| `PUT` | `/tasks/:id` | `{ title, status }` — **ambos obrigatórios** | `200` tarefa | `400` · `404` · `409` tarefa `done` ou edição simultânea |
+| `PATCH` | `/tasks/:id` | `{ title?, status? }` | `200` tarefa | `400` · `404` · `409` tarefa `done` ou edição simultânea |
 | `DELETE` | `/tasks/:id` | — | `204` sem corpo | `400` id inválido · `404` |
 | `GET` | `/reports/summary` | — | `200` `{ total }` do sistema | — |
 
@@ -87,6 +90,7 @@ Comportamentos de contrato a notar:
 
 - **Campo não declarado no DTO → `400`** (`forbidNonWhitelisted`). Isso inclui tentar enviar `id` ou `userId` no corpo.
 - **Tarefa de outro usuário → `404`**, igual a um id inexistente, para não revelar que ela existe.
+- **Edições simultâneas da mesma tarefa → `409`** para quem gravar por último: busque a tarefa de novo e repita. Protege só requisições concorrentes, não uma tela aberta há muito tempo.
 - **`DELETE` de tarefa inexistente → `404`**, consistente com `GET`/`PUT`/`PATCH` (escolha consciente em vez de DELETE idempotente com `204`).
 - Erros seguem o envelope dos exception filters:
   ```json
