@@ -33,17 +33,18 @@ export class TasksRepository implements ITaskRepository {
         userId: taskData.userId,
         createdAt: taskData.createdAt,
         updatedAt: taskData.updatedAt,
+        version: taskData.version,
       },
     });
 
     return this.formatResponseTask(createdTask);
   }
 
-  async updateTask(id: string, data: Task): Promise<Task> {
+  async updateTask(data: Task): Promise<Task> {
     const updatedTask = await this.prismaService.task
       .update({
         where: {
-          id,
+          id: data.id,
           userId: data.userId,
           version: data.version,
         },

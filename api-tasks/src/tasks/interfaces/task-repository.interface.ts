@@ -5,7 +5,7 @@ export const TASK_REPOSITORY_TOKEN = Symbol('TASK_REPOSITORY_TOKEN');
 
 export interface ITaskRepository {
   createTask(taskData: Task): Promise<Task>;
-  updateTask(id: string, taskData: Task): Promise<Task>;
+  updateTask(taskData: Task): Promise<Task>;
 
   getTaskById(id: string, userId: string): Promise<Task | null>;
 

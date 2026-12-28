@@ -70,10 +70,7 @@ export class TasksService {
       status: taskData.status,
     });
 
-    const updatedTaskFromDb = await this.taskRepository.updateTask(
-      updatedTask.id,
-      updatedTask,
-    );
+    const updatedTaskFromDb = await this.taskRepository.updateTask(updatedTask);
 
     return updatedTaskFromDb;
   }
