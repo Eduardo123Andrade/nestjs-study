@@ -38,8 +38,9 @@ src/
 │   ├── tasks.repository.ts # acesso ao banco (Prisma) e conversão linha ↔ Task
 │   ├── interfaces/         # contrato do repositório + token de injeção
 │   ├── entity/task.entity.ts # classe Task, com as regras de negócio
-│   ├── dto/                # create, update (PUT), patch, param-task-id, filter-task-status
+│   ├── dto/                # create, update (PUT), patch, param-task-id, list-task (query)
 │   └── decorators/         # @IsTitle() (applyDecorators)
+├── dto/                    # Pagination (page/limit) e PaginateResult, reutilizáveis
 ├── reports/                # consome TasksService exportado
 └── utils/constants/        # STATUS_TYPE_LIST
 ```
@@ -63,7 +64,7 @@ Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` 
 
 | Método | Rota | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
-| `GET` | `/tasks` | query opcional `?status=` | `200` lista do usuário | `400` status inválido |
+| `GET` | `/tasks` | query opcional `page` (1), `limit` (10, máx. 100), `status`, `title` (parte do título) | `200` lista do usuário, com `meta` (`page`, `limit`, `total`, `totalPages`) | `400` query inválida |
 | `GET` | `/tasks/stats` | — | `200` `{ total }` do usuário | — |
 | `GET` | `/tasks/:id` | — | `200` tarefa | `400` id inválido · `404` |
 | `POST` | `/tasks` | `{ title }` | `201` tarefa criada com `status: "open"` | `400` |

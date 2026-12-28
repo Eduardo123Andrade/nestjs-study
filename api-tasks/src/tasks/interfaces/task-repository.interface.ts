@@ -1,4 +1,5 @@
-import { Task, TaskStatus } from '../entity/task.entity.js';
+import { Task } from '../entity/task.entity.js';
+import { ListTasksParams } from './list-task-params.interface.js';
 
 export const TASK_REPOSITORY_TOKEN = Symbol('TASK_REPOSITORY_TOKEN');
 
@@ -7,7 +8,9 @@ export interface ITaskRepository {
   updateTask(id: string, taskData: Task): Promise<Task>;
 
   getTaskById(id: string, userId: string): Promise<Task | null>;
-  getTasksByStatus(userId: string, status?: TaskStatus): Promise<Task[]>;
+
+  listTasks(params: ListTasksParams): Promise<{ items: Task[]; total: number }>;
+
   getStats(): Promise<number>;
   getStatsByUser(userId: string): Promise<number>;
 

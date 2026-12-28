@@ -1,6 +1,6 @@
 # Plano de 6 semanas — NestJS
 
-Ritmo: 1h30–2h/dia (seg–sex) · sábado = revisão + mini-desafio · domingo = descanso.
+Ritmo: 1h45/dia, de domingo a sexta, a partir de 03/01/2027. Os sete dias do plano (D1 a D7) são feitos em ordem nesses seis; o sábado é livre · D7 = revisão + mini-desafio.
 Projeto único: **API de tarefas** (NestJS + TypeScript + PostgreSQL/Docker + Prisma + Vitest + Supertest). Projeto em **ESM** (imports relativos com `.js`).
 
 Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
@@ -46,7 +46,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D3 — Model `Task` + primeira migration
 - [x] D4 — Trocar array por repositório com banco (mesma interface do service)
 - [x] D5 — Model `User` + relação 1:N com `Task`
-- [ ] D6 — Paginação e filtros com query DTOs
+- [x] D6 — Paginação e filtros com query DTOs
 - [ ] D7 — Revisar queries geradas (log do Prisma), índices, N+1
   - [ ] Refatorar o `updateTask` com lock (ou outra abordagem): eliminar a segunda busca após o `P2025`, o `status: { not: 'done' }` no `where` e o lost update
 

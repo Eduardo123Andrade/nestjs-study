@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
-import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
-import { Task as PrismaTask } from '../generated/prisma/client.js';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { Task, TaskStatus } from './entity/task.entity.js';
-import { ITaskRepository } from './interfaces/task-repository.interface.js';
 import { CanNotEditException } from '../errors/can-not-edit.error.js';
+import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
+import { Prisma, Task as PrismaTask } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { Task } from './entity/task.entity.js';
+import { ListTasksParams } from './interfaces/list-task-params.interface.js';
+import { ITaskRepository } from './interfaces/task-repository.interface.js';
 
 @Injectable()
 export class TasksRepository implements ITaskRepository {
@@ -81,12 +82,34 @@ export class TasksRepository implements ITaskRepository {
     return this.formatResponseTask(foundTask);
   }
 
-  async getTasksByStatus(userId: string, status?: TaskStatus): Promise<Task[]> {
-    const foundTasks = await this.prismaService.task.findMany({
-      where: { userId, status },
-    });
+  async listTasks(
+    params: ListTasksParams,
+  ): Promise<{ items: Task[]; total: number }> {
+    const where: Prisma.TaskWhereInput = {
+      userId: params.userId,
+      status: params.status,
+      title: params.title
+        ? {
+            contains: params.title,
+            mode: 'insensitive',
+          }
+        : undefined,
+    };
 
-    return foundTasks.map(this.formatResponseTask);
+    const [list, count] = await this.prismaService.$transaction([
+      this.prismaService.task.findMany({
+        where,
+        skip: (params.page - 1) * params.limit,
+        take: params.limit,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+      this.prismaService.task.count({ where }),
+    ]);
+
+    return {
+      items: list.map(this.formatResponseTask),
+      total: count,
+    };
   }
 
   async getStats(): Promise<number> {

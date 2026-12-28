@@ -8,26 +8,26 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { CurrentUser } from '../decorators/current-user.decorator.js';
+import { DeleteDecorator } from '../decorators/delete.decorator.js';
+import { type AuthenticatedUser } from '../types/express.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
-import { FilterTaskStatusDto } from './dto/filter-task-status.dto.js';
+import { ListTaskDto } from './dto/list-task.dto.js';
 import { ParamTaskIdDto } from './dto/param-task-id.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
-import { DeleteDecorator } from '../decorators/delete.decorator.js';
-import { CurrentUser } from '../decorators/current-user.decorator.js';
-import { type AuthenticatedUser } from '../types/express.js';
 
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  async getTasksByStatus(
-    @Query() { status }: FilterTaskStatusDto,
+  async listTasks(
     @CurrentUser() user: AuthenticatedUser,
+    @Query() params: ListTaskDto,
   ) {
-    return await this.tasksService.getTasksByStatus(user.id, status);
+    return await this.tasksService.listTasks({ ...params, userId: user.id });
   }
 
   @Get('stats')

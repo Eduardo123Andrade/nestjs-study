@@ -6,11 +6,23 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { map, Observable, tap } from 'rxjs';
+import { PaginateResult } from '../dto/paginate-result.js';
 
-export interface ApiResponse<T> {
+interface SimpleApiResponse<T> {
   data: T;
   timestamp: string;
 }
+
+interface PaginateApiResponse<T> extends SimpleApiResponse<T[]> {
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+type ApiResponse<T> = SimpleApiResponse<T> | PaginateApiResponse<T>;
 
 @Injectable()
 export class TransformResponseInterceptor<T> implements NestInterceptor<
@@ -26,6 +38,19 @@ export class TransformResponseInterceptor<T> implements NestInterceptor<
 
     return next.handle().pipe(
       map((response) => {
+        if (response instanceof PaginateResult) {
+          return {
+            data: response.items,
+            timestamp: new Date().toISOString(),
+            meta: {
+              limit: response.limit,
+              page: response.page,
+              total: response.total,
+              totalPages: response.totalPages,
+            },
+          };
+        }
+
         return {
           data: response,
           timestamp: new Date().toISOString(),

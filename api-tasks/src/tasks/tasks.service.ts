@@ -2,11 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
-import { Task, TaskStatus } from './entity/task.entity.js';
+import { Task } from './entity/task.entity.js';
+import { ListTasksParams } from './interfaces/list-task-params.interface.js';
 import {
   type ITaskRepository,
   TASK_REPOSITORY_TOKEN,
 } from './interfaces/task-repository.interface.js';
+import { PaginateResult } from '../dto/paginate-result.js';
 
 @Injectable()
 export class TasksService {
@@ -15,8 +17,14 @@ export class TasksService {
     private readonly taskRepository: ITaskRepository,
   ) {}
 
-  async getTasksByStatus(userId: string, status?: TaskStatus) {
-    return await this.taskRepository.getTasksByStatus(userId, status);
+  async listTasks(params: ListTasksParams) {
+    const { items, total } = await this.taskRepository.listTasks(params);
+    return new PaginateResult({
+      items: items,
+      limit: params.limit,
+      total: total,
+      page: params.page,
+    });
   }
 
   async getStats() {
