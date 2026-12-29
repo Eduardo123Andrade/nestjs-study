@@ -3,9 +3,11 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  IsString,
   IsUrl,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -33,6 +35,15 @@ class EnvironmentVariables {
 
   @IsIn(['true', 'false'])
   LOG_QUERIES: 'true' | 'false' = 'false';
+
+  @IsString()
+  @MinLength(32)
+  PEPPER_HASH: string;
+
+  @IsInt()
+  @Min(10)
+  @Max(15)
+  BCRYPT_COST: number = 12;
 }
 
 export function validate(config: Record<string, unknown>) {

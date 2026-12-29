@@ -9,13 +9,15 @@ import type { Request, Response } from 'express';
 import { CanNotEditException } from '../errors/can-not-edit.error.js';
 import { sendError } from './error-response.js';
 import { TaskConflictException } from '../errors/task-conflict.error.js';
+import { EmailAlreadyInUseException } from '../errors/email-already-in-use.error.js';
 
-@Catch(CanNotEditException, TaskConflictException)
+@Catch(CanNotEditException, TaskConflictException, EmailAlreadyInUseException)
 export class DomainFilter implements ExceptionFilter {
   private readonly logger = new Logger(DomainFilter.name);
 
   catch(
-    exception: CanNotEditException | TaskConflictException,
+    exception:
+      CanNotEditException | TaskConflictException | EmailAlreadyInUseException,
     host: ArgumentsHost,
   ) {
     const context = host.switchToHttp();

@@ -12,6 +12,7 @@ import { LoggerMiddleware } from './middlewares/logger.middleware.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     TasksModule,
     ReportsModule,
     PrismaModule,
+    AuthModule,
   ],
   providers: [
     {

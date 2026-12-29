@@ -28,3 +28,6 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 5 — Model `User` + relação 1:N com `Task`](semana-3/dia-5.md)
 - [Dia 6 — Paginação e filtros com query DTOs](semana-3/dia-6.md)
 - [Dia 7 — Log de queries, lock otimista, índice e N+1](semana-3/dia-7.md)
+
+## Semana 4 — Autenticação e autorização
+- [Dia 1 — Cadastro com senha em hash](semana-4/dia-1.md)

@@ -1,14 +1,14 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 3, Dia 7): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, e cada usuário acessa só as próprias tarefas.
+Estado atual (Semana 4, Dia 1): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, e cadastro com senha em hash. O login ainda não existe (chega no Dia 2).
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
 ## Rodando
 
 ```bash
-cp .env.example .env
+cp .env.example .env   # troque o PEPPER_HASH: openssl rand -base64 32
 docker compose -f docker-compose.dev.yml up -d --wait   # Postgres em localhost:5450
 pnpm install          # também gera o client do Prisma
 pnpm prisma migrate dev   # aplica as migrations
@@ -16,7 +16,9 @@ pnpm prisma db seed       # cria os três usuários de teste
 pnpm start:dev        # http://localhost:3000 (ou $PORT)
 ```
 
-Com `LOG_QUERIES=true` no `.env`, cada query aparece no terminal com SQL, parâmetros e duração. Deixe `false` em produção: os parâmetros podem ter dados sensíveis.
+Com `LOG_QUERIES=true` no `.env`, cada query aparece no terminal com SQL, parâmetros e duração. Deixe `false` em produção: os parâmetros podem ter dados sensíveis, como e-mail e hash de senha.
+
+`PEPPER_HASH` (mín. 32 caracteres) entra no hash de todas as senhas: se ele mudar, nenhuma senha já cadastrada confere mais. `BCRYPT_COST` (10 a 15, padrão 12) é o custo do bcrypt.
 
 | Script | O que faz |
 |---|---|
@@ -32,7 +34,8 @@ Requisições de exemplo por dia de estudo em `requests/` (ex.: `bash requests/d
 ```
 src/
 ├── main.ts                 # bootstrap + ValidationPipe global
-├── app.module.ts           # importa TasksModule e ReportsModule
+├── app.module.ts           # importa os módulos e registra guard, interceptor e filters globais
+├── auth/                   # cadastro: controller, service, repositório, hash (bcrypt + pepper) e entidade User
 ├── tasks/
 │   ├── tasks.module.ts     # exporta TasksService
 │   ├── tasks.controller.ts
@@ -63,10 +66,11 @@ class Task {
 
 ## Rotas
 
-Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` ou `-3`, um por usuário). Sem ele, `401`. Só `/reports/summary` é pública.
+Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` ou `-3`, um por usuário). Sem ele, `401`. `/auth/register` e `/reports/summary` são públicas.
 
 | Método | Rota | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
+| `POST` | `/auth/register` | `{ name, email, password }` | `201` `{ id, email, name }` | `400` · `409` e-mail já em uso |
 | `GET` | `/tasks` | query opcional `page` (1), `limit` (10, máx. 100), `status`, `title` (parte do título) | `200` lista do usuário, com `meta` (`page`, `limit`, `total`, `totalPages`) | `400` query inválida |
 | `GET` | `/tasks/stats` | — | `200` `{ total }` do usuário | — |
 | `GET` | `/tasks/:id` | — | `200` tarefa | `400` id inválido · `404` |
@@ -82,6 +86,9 @@ Aplicadas pelo `ValidationPipe` global (`transform`, `whitelist`, `forbidNonWhit
 
 | Campo | Regra |
 |---|---|
+| `name` | string, não vazia, até 100 caracteres (espaços nas pontas são removidos) |
+| `email` | e-mail válido, gravado em minúsculas e sem espaços nas pontas |
+| `password` | string, mínimo de 8 caracteres |
 | `title` | string, não vazia, até 15 caracteres (números **não** são convertidos: `123` → 400) |
 | `status` | um de `open`, `in_progress`, `done` |
 | `:id` | UUID v7 (`1`, `abc`, UUID v4 → 400) |
