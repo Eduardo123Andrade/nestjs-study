@@ -1,11 +1,7 @@
 import { Transform } from 'class-transformer';
-import {
-  IsEmail,
-  IsNotEmpty,
-  IsString,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsEmailDecorator } from '../decorators/is-email.decorator.js';
+import { IsNewPassword } from '../decorators/is-new-password.decorator.js';
 
 export class RegisterDto {
   @IsString()
@@ -14,13 +10,9 @@ export class RegisterDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   name: string;
 
-  @IsEmail()
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @IsEmailDecorator()
   email: string;
 
-  @IsString()
-  @MinLength(8)
+  @IsNewPassword()
   password: string;
 }

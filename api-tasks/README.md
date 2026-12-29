@@ -1,14 +1,14 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 4, Dia 1): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, e cadastro com senha em hash. O login ainda não existe (chega no Dia 2).
+Estado atual (Semana 4, Dia 2): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login que devolve um JWT. As rotas ainda não aceitam o JWT (chega no Dia 3): `/tasks` continua com `x-api-key`.
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
 ## Rodando
 
 ```bash
-cp .env.example .env   # troque o PEPPER_HASH: openssl rand -base64 32
+cp .env.example .env   # troque PEPPER_HASH e JWT_SECRET, um valor para cada: openssl rand -base64 32
 docker compose -f docker-compose.dev.yml up -d --wait   # Postgres em localhost:5450
 pnpm install          # também gera o client do Prisma
 pnpm prisma migrate dev   # aplica as migrations
@@ -19,6 +19,8 @@ pnpm start:dev        # http://localhost:3000 (ou $PORT)
 Com `LOG_QUERIES=true` no `.env`, cada query aparece no terminal com SQL, parâmetros e duração. Deixe `false` em produção: os parâmetros podem ter dados sensíveis, como e-mail e hash de senha.
 
 `PEPPER_HASH` (mín. 32 caracteres) entra no hash de todas as senhas: se ele mudar, nenhuma senha já cadastrada confere mais. `BCRYPT_COST` (10 a 15, padrão 12) é o custo do bcrypt.
+
+`JWT_SECRET` (mín. 32 caracteres) assina os tokens: se ele mudar, todos precisam fazer login de novo. `JWT_EXPIRES_IN` é a validade, um número com unidade (`30s`, `15m`, `1h`, `7d`). As duas são obrigatórias.
 
 | Script | O que faz |
 |---|---|
@@ -35,7 +37,7 @@ Requisições de exemplo por dia de estudo em `requests/` (ex.: `bash requests/d
 src/
 ├── main.ts                 # bootstrap + ValidationPipe global
 ├── app.module.ts           # importa os módulos e registra guard, interceptor e filters globais
-├── auth/                   # cadastro: controller, service, repositório, hash (bcrypt + pepper) e entidade User
+├── auth/                   # cadastro e login: controller, service, repositório, hash (bcrypt + pepper), token (JWT) e entidade User
 ├── tasks/
 │   ├── tasks.module.ts     # exporta TasksService
 │   ├── tasks.controller.ts
@@ -66,11 +68,12 @@ class Task {
 
 ## Rotas
 
-Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` ou `-3`, um por usuário). Sem ele, `401`. `/auth/register` e `/reports/summary` são públicas.
+Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` ou `-3`, um por usuário). Sem ele, `401`. `/auth/register`, `/auth/login` e `/reports/summary` são públicas.
 
 | Método | Rota | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
 | `POST` | `/auth/register` | `{ name, email, password }` | `201` `{ id, email, name }` | `400` · `409` e-mail já em uso |
+| `POST` | `/auth/login` | `{ email, password }` | `200` `{ accessToken }` | `400` · `401` e-mail ou senha inválidos |
 | `GET` | `/tasks` | query opcional `page` (1), `limit` (10, máx. 100), `status`, `title` (parte do título) | `200` lista do usuário, com `meta` (`page`, `limit`, `total`, `totalPages`) | `400` query inválida |
 | `GET` | `/tasks/stats` | — | `200` `{ total }` do usuário | — |
 | `GET` | `/tasks/:id` | — | `200` tarefa | `400` id inválido · `404` |
@@ -88,7 +91,7 @@ Aplicadas pelo `ValidationPipe` global (`transform`, `whitelist`, `forbidNonWhit
 |---|---|
 | `name` | string, não vazia, até 100 caracteres (espaços nas pontas são removidos) |
 | `email` | e-mail válido, gravado em minúsculas e sem espaços nas pontas |
-| `password` | string, mínimo de 8 caracteres |
+| `password` | string, mínimo de 8 caracteres no cadastro; no login, só não pode ser vazia |
 | `title` | string, não vazia, até 15 caracteres (números **não** são convertidos: `123` → 400) |
 | `status` | um de `open`, `in_progress`, `done` |
 | `:id` | UUID v7 (`1`, `abc`, UUID v4 → 400) |
@@ -97,6 +100,7 @@ Comportamentos de contrato a notar:
 
 - **Campo não declarado no DTO → `400`** (`forbidNonWhitelisted`). Isso inclui tentar enviar `id` ou `userId` no corpo.
 - **Tarefa de outro usuário → `404`**, igual a um id inexistente, para não revelar que ela existe.
+- **E-mail inexistente e senha errada → o mesmo `401`**, com tempo de resposta equivalente, para não revelar quem tem conta.
 - **Edições simultâneas da mesma tarefa → `409`** para quem gravar por último: busque a tarefa de novo e repita. Protege só requisições concorrentes, não uma tela aberta há muito tempo.
 - **`DELETE` de tarefa inexistente → `404`**, consistente com `GET`/`PUT`/`PATCH` (escolha consciente em vez de DELETE idempotente com `204`).
 - Erros seguem o envelope dos exception filters:

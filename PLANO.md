@@ -58,7 +58,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 **Docs:** [Authentication](https://docs.nestjs.com/security/authentication) · [Passport](https://docs.nestjs.com/recipes/passport) · [Authorization](https://docs.nestjs.com/security/authorization) · [Helmet](https://docs.nestjs.com/security/helmet) · [CORS](https://docs.nestjs.com/security/cors) · [Rate limiting](https://docs.nestjs.com/security/rate-limiting)
 
 - [x] D1 — Cadastro com senha em hash (bcrypt)
-- [ ] D2 — Login + geração de JWT (`@nestjs/jwt`)
+- [x] D2 — Login + geração de JWT (`@nestjs/jwt`)
 - [ ] D3 — Estratégia JWT (`@nestjs/passport`) + guard
 - [ ] D4 — Guard global + decorator `@Public()`
 - [ ] D5 — Roles (ADMIN/USER) com guard que lê metadados
@@ -95,6 +95,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D6 — README completo (arquitetura, execução, diagrama) + demo de 2 min
 - [ ] D7 — Revisão "olhar de recrutador"
   - [ ] Criar uma classe base de erro de domínio (ex.: `DomainException`) e fazer os erros herdarem dela, para o `DomainFilter` capturar só a base, sem listar cada erro novo no `@Catch` — *se não for resolvido antes*
+  - [ ] Refresh token em cookie `HttpOnly`, com a sessão no banco ou no Redis, e rotas de renovar e logout
 
 **Entrega final:** API publicada, documentada, testada, com CI e README profissional.
 

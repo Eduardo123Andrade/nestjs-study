@@ -31,3 +31,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 
 ## Semana 4 — Autenticação e autorização
 - [Dia 1 — Cadastro com senha em hash](semana-4/dia-1.md)
+- [Dia 2 — Login + geração de JWT](semana-4/dia-2.md)

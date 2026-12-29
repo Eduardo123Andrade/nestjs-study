@@ -5,6 +5,7 @@ import {
   IsInt,
   IsString,
   IsUrl,
+  Matches,
   Max,
   Min,
   MinLength,
@@ -44,6 +45,15 @@ class EnvironmentVariables {
   @Min(10)
   @Max(15)
   BCRYPT_COST: number = 12;
+
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET: string;
+
+  @Matches(/^[1-9]\d*(s|m|h|d)$/, {
+    message: 'JWT_EXPIRES_IN deve ser um número com unidade: 30s, 15m, 1h, 7d',
+  })
+  JWT_EXPIRES_IN: string;
 }
 
 export function validate(config: Record<string, unknown>) {
@@ -56,7 +66,11 @@ export function validate(config: Record<string, unknown>) {
   });
 
   if (errors.length > 0) {
-    throw new Error(errors.toString());
+    throw new Error(
+      errors
+        .map((e) => Object.values(e.constraints ?? {}).join(', '))
+        .join('\n'),
+    );
   }
 
   return validateConfig;
