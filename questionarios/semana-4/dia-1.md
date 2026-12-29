@@ -147,10 +147,23 @@
 
 ---
 
-## Em aberto
+## Parte 4 — Decisões do cadastro
 
-1. Por que não aplicar `trim()` nem `toLowerCase()` na **senha**?
-2. O 409 revela que aquele e-mail tem conta. Isso é um problema? O que daria para fazer?
+### 1. Por que não aplicar `trim()` nem `toLowerCase()` na senha?
+
+**Minha resposta:**
+> pq conta como caractere especial e deixa a senha mais forte
+
+**Avaliação:** ✅ Vale para o espaço e também para as maiúsculas: `toLowerCase()` reduziria as combinações possíveis. Além disso, a senha deve ser exatamente o que a pessoa digitou.
+
+### 2. O 409 revela que aquele e-mail tem conta. Isso é um problema? O que daria para fazer?
+
+**Minha resposta:**
+> isso garante que o email ja existe e o usuario pode saber que ele ja ta cadastrado e ir para um fluxo de recuperar senha
+
+**Avaliação:** ⚠️ É a vantagem para o usuário, mas faltou o outro lado: um atacante pode testar uma lista de e-mails e descobrir quem tem conta (enumeração de usuários).
+
+**Complemento:** a alternativa é responder sempre igual e avisar por e-mail, o que exige envio de e-mails. Aqui o 409 fica, e o limite de requisições do D7 dificulta o teste em massa.
 
 ---
 
