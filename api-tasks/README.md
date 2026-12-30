@@ -1,7 +1,7 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 4, Dia 3): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login com JWT, exigido em `/tasks`.
+Estado atual (Semana 4, Dia 4): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login com JWT, exigido em todas as rotas, exceto as marcadas com `@Public()`.
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
@@ -68,7 +68,7 @@ class Task {
 
 ## Rotas
 
-Todas as rotas de `/tasks` exigem o header `Authorization: Bearer <accessToken>`, com o token do `/auth/login`. Sem ele, ou com token inválido ou expirado, `401`. `/auth/register`, `/auth/login` e `/reports/summary` são públicas.
+Todas as rotas exigem o header `Authorization: Bearer <accessToken>`, com o token do `/auth/login`. Sem ele, ou com token inválido ou expirado, `401`. Só `/auth/register` e `/auth/login` são públicas (`@Public()`).
 
 | Método | Rota | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ Todas as rotas de `/tasks` exigem o header `Authorization: Bearer <accessToken>`
 | `PUT` | `/tasks/:id` | `{ title, status }` — **ambos obrigatórios** | `200` tarefa | `400` · `404` · `409` tarefa `done` ou edição simultânea |
 | `PATCH` | `/tasks/:id` | `{ title?, status? }` | `200` tarefa | `400` · `404` · `409` tarefa `done` ou edição simultânea |
 | `DELETE` | `/tasks/:id` | — | `204` sem corpo | `400` id inválido · `404` |
-| `GET` | `/reports/summary` | — | `200` `{ total }` do sistema | — |
+| `GET` | `/reports/summary` | — | `200` `{ total }` do usuário | — |
 
 ## Regras de validação
 

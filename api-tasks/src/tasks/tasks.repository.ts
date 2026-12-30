@@ -121,12 +121,6 @@ export class TasksRepository implements ITaskRepository {
     };
   }
 
-  async getStats(): Promise<number> {
-    const quantity = await this.prismaService.task.count();
-
-    return quantity;
-  }
-
   async getStatsByUser(userId: string): Promise<number> {
     const quantity = await this.prismaService.task.count({
       where: { userId },

@@ -33,3 +33,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 1 — Cadastro com senha em hash](semana-4/dia-1.md)
 - [Dia 2 — Login + geração de JWT](semana-4/dia-2.md)
 - [Dia 3 — Estratégia JWT + guard](semana-4/dia-3.md)
+- [Dia 4 — Guard global + `@Public()`](semana-4/dia-4.md)
