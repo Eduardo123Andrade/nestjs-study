@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PaginateResult } from '../dto/paginate-result.js';
 import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
-import { UserRole } from '../generated/prisma/enums.js';
+import { UserRole } from '../auth/entity/user.entity.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
 import { Task } from './entity/task.entity.js';
@@ -55,7 +55,7 @@ export class TasksService {
   }
 
   private async getTask(param: TaskAccessParams): Promise<Task | null> {
-    if (param.role && param.role === 'admin') {
+    if (param.role === 'admin') {
       return await this.taskRepository.getAnyTaskById(param.id);
     }
 
@@ -70,7 +70,7 @@ export class TasksService {
   }
 
   async deleteTask(param: TaskAccessParams) {
-    if (param.role && param.role === 'admin')
+    if (param.role === 'admin')
       return await this.taskRepository.deleteAnyTask(param.id);
 
     return await this.taskRepository.deleteTask(param.id, param.userId);

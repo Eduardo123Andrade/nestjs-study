@@ -96,6 +96,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [ ] D7 — Revisão "olhar de recrutador"
   - [ ] Criar uma classe base de erro de domínio (ex.: `DomainException`) e fazer os erros herdarem dela, para o `DomainFilter` capturar só a base, sem listar cada erro novo no `@Catch` — *se não for resolvido antes*
   - [ ] Refresh token em cookie `HttpOnly`, com a sessão no banco ou no Redis, e rotas de renovar e logout
+  - [ ] Levar a regra de acesso às tarefas para a entidade `Task`: `createFromDatabase(data, user)` recusa quem não é dono nem admin, `update` exige o dono e `deleteTask` recebe a `Task`, não o id. Avaliar com calma o preço (todo carregamento passa a exigir um usuário). O `requests/semana-4/dia-6.sh` deve continuar passando
 
 **Entrega final:** API publicada, documentada, testada, com CI e README profissional.
 

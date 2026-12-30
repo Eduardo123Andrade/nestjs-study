@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../decorators/current-user.decorator.js';
 import { DeleteDecorator } from '../decorators/delete.decorator.js';
-import { Roles } from '../decorators/roles.decorator.js';
 import { type AuthenticatedUser } from '../types/express.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { ListTaskDto } from './dto/list-task.dto.js';
@@ -37,7 +36,6 @@ export class TasksController {
   }
 
   @Get(':id')
-  @Roles(['user', 'admin'])
   async getTaskById(
     @Param() { id }: ParamTaskIdDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -58,7 +56,6 @@ export class TasksController {
   }
 
   @DeleteDecorator()
-  @Roles(['user', 'admin'])
   async deleteTask(
     @Param() { id }: ParamTaskIdDto,
     @CurrentUser() user: AuthenticatedUser,
