@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { PaginateResult } from '../dto/paginate-result.js';
 import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
+import { UserRole } from '../generated/prisma/enums.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
 import { Task } from './entity/task.entity.js';
@@ -8,7 +10,12 @@ import {
   type ITaskRepository,
   TASK_REPOSITORY_TOKEN,
 } from './interfaces/task-repository.interface.js';
-import { PaginateResult } from '../dto/paginate-result.js';
+
+interface TaskAccessParams {
+  id: string;
+  userId: string;
+  role: UserRole;
+}
 
 @Injectable()
 export class TasksService {
@@ -37,14 +44,22 @@ export class TasksService {
     return { total };
   }
 
-  async getTaskById(id: string, userId: string) {
-    const task = await this.taskRepository.getTaskById(id, userId);
+  async getTaskById(param: TaskAccessParams) {
+    const task = await this.getTask(param);
 
     if (!task) {
-      throw new TaskNotFoundException(id);
+      throw new TaskNotFoundException(param.id);
     }
 
     return task;
+  }
+
+  private async getTask(param: TaskAccessParams): Promise<Task | null> {
+    if (param.role && param.role === 'admin') {
+      return await this.taskRepository.getAnyTaskById(param.id);
+    }
+
+    return await this.taskRepository.getTaskById(param.id, param.userId);
   }
 
   async createTask(taskData: CreateTaskDto, userId: string) {
@@ -54,8 +69,11 @@ export class TasksService {
     return createdTask;
   }
 
-  async deleteTask(id: string, userId: string) {
-    await this.taskRepository.deleteTask(id, userId);
+  async deleteTask(param: TaskAccessParams) {
+    if (param.role && param.role === 'admin')
+      return await this.taskRepository.deleteAnyTask(param.id);
+
+    return await this.taskRepository.deleteTask(param.id, param.userId);
   }
 
   async updateTask(id: string, userId: string, taskData: PatchTaskDto) {

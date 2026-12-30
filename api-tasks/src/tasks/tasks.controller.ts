@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../decorators/current-user.decorator.js';
 import { DeleteDecorator } from '../decorators/delete.decorator.js';
+import { Roles } from '../decorators/roles.decorator.js';
 import { type AuthenticatedUser } from '../types/express.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { ListTaskDto } from './dto/list-task.dto.js';
@@ -36,11 +37,16 @@ export class TasksController {
   }
 
   @Get(':id')
+  @Roles(['user', 'admin'])
   async getTaskById(
     @Param() { id }: ParamTaskIdDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    return await this.tasksService.getTaskById(id, user.id);
+    return await this.tasksService.getTaskById({
+      id,
+      userId: user.id,
+      role: user.role,
+    });
   }
 
   @Post()
@@ -52,11 +58,16 @@ export class TasksController {
   }
 
   @DeleteDecorator()
+  @Roles(['user', 'admin'])
   async deleteTask(
     @Param() { id }: ParamTaskIdDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    await this.tasksService.deleteTask(id, user.id);
+    await this.tasksService.deleteTask({
+      id,
+      userId: user.id,
+      role: user.role,
+    });
   }
 
   @Patch(':id')

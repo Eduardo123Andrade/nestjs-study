@@ -8,6 +8,8 @@ export interface ITaskRepository {
   updateTask(taskData: Task): Promise<Task>;
 
   getTaskById(id: string, userId: string): Promise<Task | null>;
+  // Sem filtro por dono: só para ADMIN.
+  getAnyTaskById(id: string): Promise<Task | null>;
 
   listTasks(params: ListTasksParams): Promise<{ items: Task[]; total: number }>;
 
@@ -15,4 +17,6 @@ export interface ITaskRepository {
   getStatsByUser(userId: string): Promise<number>;
 
   deleteTask(id: string, userId: string): Promise<void>;
+  // Sem filtro por dono: só para ADMIN.
+  deleteAnyTask(id: string): Promise<void>;
 }

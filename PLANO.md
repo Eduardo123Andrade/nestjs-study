@@ -62,7 +62,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 - [x] D3 — Estratégia JWT (`@nestjs/passport`) + guard
 - [x] D4 — Guard global + decorator `@Public()`
 - [x] D5 — Roles (ADMIN/USER) com guard que lê metadados
-- [ ] D6 — Cada usuário só vê/altera as próprias tarefas (testar manualmente) — *adiantado na S3D5; revisar com JWT e roles*
+- [x] D6 — Cada usuário só vê/altera as próprias tarefas (testar manualmente) — *adiantado na S3D5; revisar com JWT e roles*
 - [ ] D7 — helmet, CORS, `@nestjs/throttler`
 
 **Entrega:** JWT, roles e isolamento de dados por usuário.

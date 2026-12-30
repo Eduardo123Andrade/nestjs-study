@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { TaskConflictException } from '../errors/task-conflict.error.js';
 import { TaskNotFoundException } from '../errors/task-not-found.exception.js';
+import { UserNoLongerExistsException } from '../errors/user-no-longer-exists.error.js';
 import { Prisma, Task as PrismaTask } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Task } from './entity/task.entity.js';
 import { ListTasksParams } from './interfaces/list-task-params.interface.js';
 import { ITaskRepository } from './interfaces/task-repository.interface.js';
-import { TaskConflictException } from '../errors/task-conflict.error.js';
-import { UserNoLongerExistsException } from '../errors/user-no-longer-exists.error.js';
 
 @Injectable()
 export class TasksRepository implements ITaskRepository {
@@ -82,8 +82,15 @@ export class TasksRepository implements ITaskRepository {
   }
 
   async getTaskById(id: string, userId: string): Promise<Task | null> {
+    return await this.findTask({ id, userId });
+  }
+
+  async getAnyTaskById(id: string): Promise<Task | null> {
+    return await this.findTask({ id });
+  }
+  private async findTask(where: Prisma.TaskWhereUniqueInput) {
     const foundTask = await this.prismaService.task.findFirst({
-      where: { id, userId },
+      where,
     });
 
     if (!foundTask) return null;
@@ -136,13 +143,19 @@ export class TasksRepository implements ITaskRepository {
   }
 
   async deleteTask(id: string, userId: string): Promise<void> {
-    await this.prismaService.task
-      .delete({
-        where: { id, userId },
-      })
-      .catch((error) => {
-        throw this.handleError(error, id);
-      });
+    return await this.removeTask({ id, userId }).catch((error) => {
+      throw this.handleError(error, id);
+    });
+  }
+
+  async deleteAnyTask(id: string): Promise<void> {
+    return await this.removeTask({ id }).catch((error) => {
+      throw this.handleError(error, id);
+    });
+  }
+
+  private async removeTask(where: Prisma.TaskWhereUniqueInput): Promise<void> {
+    await this.prismaService.task.delete({ where });
   }
 
   private handleError(error: Error, id: string): Error {

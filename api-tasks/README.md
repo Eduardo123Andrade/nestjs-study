@@ -1,7 +1,7 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 4, Dia 5): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login com JWT, exigido em todas as rotas, exceto as marcadas com `@Public()`, e papéis (`user` e `admin`) com `@Roles()`.
+Estado atual (Semana 4, Dia 6): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login com JWT, exigido em todas as rotas, exceto as marcadas com `@Public()`, e papéis (`user` e `admin`) com `@Roles()`.
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
@@ -107,6 +107,7 @@ Comportamentos de contrato a notar:
 
 - **Campo não declarado no DTO → `400`** (`forbidNonWhitelisted`). Isso inclui tentar enviar `id` ou `userId` no corpo.
 - **Tarefa de outro usuário → `404`**, igual a um id inexistente, para não revelar que ela existe.
+- **`admin` vê e apaga** a tarefa de qualquer usuário por id, mas não edita (`404`). `GET /tasks` e `/tasks/stats` trazem só as dele.
 - **E-mail inexistente e senha errada → o mesmo `401`**, com tempo de resposta equivalente, para não revelar quem tem conta.
 - **Token de usuário apagado** continua válido até expirar, porque a validação não consulta o banco: listar devolve vazio, e criar tarefa dá `401`.
 - **Papel (`role`) alterado no banco** só vale no próximo login, porque ele vai dentro do token. Quem foi rebaixado mantém o acesso até o token expirar.
