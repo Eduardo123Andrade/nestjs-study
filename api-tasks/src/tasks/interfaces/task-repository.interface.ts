@@ -11,6 +11,7 @@ export interface ITaskRepository {
 
   listTasks(params: ListTasksParams): Promise<{ items: Task[]; total: number }>;
 
+  getStats(): Promise<number>;
   getStatsByUser(userId: string): Promise<number>;
 
   deleteTask(id: string, userId: string): Promise<void>;

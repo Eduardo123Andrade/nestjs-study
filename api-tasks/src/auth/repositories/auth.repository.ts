@@ -17,6 +17,7 @@ export class AuthRepository implements IAuthRepository {
           name: user.name,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
+          role: user.role,
           credential: {
             create: {
               email: user.email,
@@ -60,6 +61,7 @@ export class AuthRepository implements IAuthRepository {
       passwordHash: credential.passwordHash,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+      role: user.role,
     });
   }
 }

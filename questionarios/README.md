@@ -34,3 +34,4 @@ Perguntas de verificação e exercícios feitos durante o estudo, com as minhas 
 - [Dia 2 — Login + geração de JWT](semana-4/dia-2.md)
 - [Dia 3 — Estratégia JWT + guard](semana-4/dia-3.md)
 - [Dia 4 — Guard global + `@Public()`](semana-4/dia-4.md)
+- [Dia 5 — Roles (USER/ADMIN)](semana-4/dia-5.md)

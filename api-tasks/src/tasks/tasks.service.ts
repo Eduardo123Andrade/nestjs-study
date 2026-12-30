@@ -27,6 +27,11 @@ export class TasksService {
     });
   }
 
+  async getStats() {
+    const total = await this.taskRepository.getStats();
+    return { total };
+  }
+
   async getStatsByUser(userId: string) {
     const total = await this.taskRepository.getStatsByUser(userId);
     return { total };

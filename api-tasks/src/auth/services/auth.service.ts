@@ -67,7 +67,7 @@ export class AuthService implements OnModuleInit {
     if (!validLogin || !user) {
       throw new InvalidCredentialsException();
     }
-    const token = await this.tokenService.generateAccessToken(user.id);
+    const token = await this.tokenService.generateAccessToken(user);
 
     return { accessToken: token };
   }

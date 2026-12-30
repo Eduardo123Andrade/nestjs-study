@@ -4,6 +4,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { type AuthenticatedUser } from '../../types/express.js';
 import { type ConfigType } from '@nestjs/config';
 import { appConfig } from '../../config/index.js';
+import { UserRole } from '../entity/user.entity.js';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -18,7 +19,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: { sub: string }): AuthenticatedUser {
-    return { id: payload.sub };
+  validate(payload: { sub: string; role?: UserRole }): AuthenticatedUser {
+    const role = payload.role ?? 'user';
+
+    return { id: payload.sub, role };
   }
 }

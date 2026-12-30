@@ -1,7 +1,7 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 4, Dia 4): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login com JWT, exigido em todas as rotas, exceto as marcadas com `@Public()`.
+Estado atual (Semana 4, Dia 5): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login com JWT, exigido em todas as rotas, exceto as marcadas com `@Public()`, e papéis (`user` e `admin`) com `@Roles()`.
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
@@ -70,6 +70,13 @@ class Task {
 
 Todas as rotas exigem o header `Authorization: Bearer <accessToken>`, com o token do `/auth/login`. Sem ele, ou com token inválido ou expirado, `401`. Só `/auth/register` e `/auth/login` são públicas (`@Public()`).
 
+`/reports/summary` exige o papel `admin` (`@Roles(['admin'])`): com outro papel, `403`. Todo cadastro nasce `user`. Para promover alguém, altere o banco, e a pessoa precisa fazer login de novo:
+
+```sql
+UPDATE users SET role = 'admin'
+WHERE id = (SELECT user_id FROM credentials WHERE email = 'pessoa@exemplo.com');
+```
+
 | Método | Rota | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
 | `POST` | `/auth/register` | `{ name, email, password }` | `201` `{ id, email, name }` | `400` · `409` e-mail já em uso |
@@ -81,7 +88,7 @@ Todas as rotas exigem o header `Authorization: Bearer <accessToken>`, com o toke
 | `PUT` | `/tasks/:id` | `{ title, status }` — **ambos obrigatórios** | `200` tarefa | `400` · `404` · `409` tarefa `done` ou edição simultânea |
 | `PATCH` | `/tasks/:id` | `{ title?, status? }` | `200` tarefa | `400` · `404` · `409` tarefa `done` ou edição simultânea |
 | `DELETE` | `/tasks/:id` | — | `204` sem corpo | `400` id inválido · `404` |
-| `GET` | `/reports/summary` | — | `200` `{ total }` do usuário | — |
+| `GET` | `/reports/summary` | — | `200` `{ total }` do sistema, só para `admin` | `403` |
 
 ## Regras de validação
 
@@ -102,6 +109,7 @@ Comportamentos de contrato a notar:
 - **Tarefa de outro usuário → `404`**, igual a um id inexistente, para não revelar que ela existe.
 - **E-mail inexistente e senha errada → o mesmo `401`**, com tempo de resposta equivalente, para não revelar quem tem conta.
 - **Token de usuário apagado** continua válido até expirar, porque a validação não consulta o banco: listar devolve vazio, e criar tarefa dá `401`.
+- **Papel (`role`) alterado no banco** só vale no próximo login, porque ele vai dentro do token. Quem foi rebaixado mantém o acesso até o token expirar.
 - **Edições simultâneas da mesma tarefa → `409`** para quem gravar por último: busque a tarefa de novo e repita. Protege só requisições concorrentes, não uma tela aberta há muito tempo.
 - **`DELETE` de tarefa inexistente → `404`**, consistente com `GET`/`PUT`/`PATCH` (escolha consciente em vez de DELETE idempotente com `204`).
 - Erros seguem o envelope dos exception filters:
