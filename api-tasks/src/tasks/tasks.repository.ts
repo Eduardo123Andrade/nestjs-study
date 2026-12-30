@@ -7,6 +7,7 @@ import { Task } from './entity/task.entity.js';
 import { ListTasksParams } from './interfaces/list-task-params.interface.js';
 import { ITaskRepository } from './interfaces/task-repository.interface.js';
 import { TaskConflictException } from '../errors/task-conflict.error.js';
+import { UserNoLongerExistsException } from '../errors/user-no-longer-exists.error.js';
 
 @Injectable()
 export class TasksRepository implements ITaskRepository {
@@ -25,17 +26,27 @@ export class TasksRepository implements ITaskRepository {
   }
 
   async createTask(taskData: Task): Promise<Task> {
-    const createdTask = await this.prismaService.task.create({
-      data: {
-        title: taskData.title,
-        id: taskData.id,
-        status: taskData.status,
-        userId: taskData.userId,
-        createdAt: taskData.createdAt,
-        updatedAt: taskData.updatedAt,
-        version: taskData.version,
-      },
-    });
+    const createdTask = await this.prismaService.task
+      .create({
+        data: {
+          title: taskData.title,
+          id: taskData.id,
+          status: taskData.status,
+          userId: taskData.userId,
+          createdAt: taskData.createdAt,
+          updatedAt: taskData.updatedAt,
+          version: taskData.version,
+        },
+      })
+      .catch((err) => {
+        if (
+          err instanceof PrismaClientKnownRequestError &&
+          err.code === 'P2003'
+        ) {
+          throw new UserNoLongerExistsException();
+        }
+        throw err;
+      });
 
     return this.formatResponseTask(createdTask);
   }

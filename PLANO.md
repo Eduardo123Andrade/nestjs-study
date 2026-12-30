@@ -59,7 +59,7 @@ Marque `[x]` ao concluir. Anote dúvidas na seção "Diário" de cada semana.
 
 - [x] D1 — Cadastro com senha em hash (bcrypt)
 - [x] D2 — Login + geração de JWT (`@nestjs/jwt`)
-- [ ] D3 — Estratégia JWT (`@nestjs/passport`) + guard
+- [x] D3 — Estratégia JWT (`@nestjs/passport`) + guard
 - [ ] D4 — Guard global + decorator `@Public()`
 - [ ] D5 — Roles (ADMIN/USER) com guard que lê metadados
 - [ ] D6 — Cada usuário só vê/altera as próprias tarefas (testar manualmente) — *adiantado na S3D5; revisar com JWT e roles*

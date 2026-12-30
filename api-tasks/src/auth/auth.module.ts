@@ -10,6 +10,7 @@ import { appConfig } from '../config/index.js';
 import { type ConfigType } from '@nestjs/config';
 import { TOKEN_SERVICE_TOKEN } from './interface/token-service.interface.js';
 import { JwtTokenService } from './services/jwt-token.service.js';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { JwtTokenService } from './services/jwt-token.service.js';
   controllers: [AuthController],
   providers: [
     AuthService,
+    JwtStrategy,
     {
       provide: AUTH_REPOSITORY_TOKEN,
       useClass: AuthRepository,

@@ -1,7 +1,7 @@
 # api-tasks
 
 API REST de tarefas em NestJS, construída como projeto de estudo (ver `../PLANO.md`).
-Estado atual (Semana 4, Dia 2): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login que devolve um JWT. As rotas ainda não aceitam o JWT (chega no Dia 3): `/tasks` continua com `x-api-key`.
+Estado atual (Semana 4, Dia 3): CRUD com validação, paginação e filtros, dados no PostgreSQL via Prisma, cada usuário acessa só as próprias tarefas, cadastro com senha em hash e login com JWT, exigido em `/tasks`.
 
 Stack: Nest 12 (ESM), TypeScript, class-validator/class-transformer, Prisma + PostgreSQL, Vitest, oxlint, pnpm.
 
@@ -12,7 +12,7 @@ cp .env.example .env   # troque PEPPER_HASH e JWT_SECRET, um valor para cada: op
 docker compose -f docker-compose.dev.yml up -d --wait   # Postgres em localhost:5450
 pnpm install          # também gera o client do Prisma
 pnpm prisma migrate dev   # aplica as migrations
-pnpm prisma db seed       # cria os três usuários de teste
+pnpm prisma db seed       # cria três usuários de teste (sem credencial: não fazem login)
 pnpm start:dev        # http://localhost:3000 (ou $PORT)
 ```
 
@@ -37,7 +37,7 @@ Requisições de exemplo por dia de estudo em `requests/` (ex.: `bash requests/d
 src/
 ├── main.ts                 # bootstrap + ValidationPipe global
 ├── app.module.ts           # importa os módulos e registra guard, interceptor e filters globais
-├── auth/                   # cadastro e login: controller, service, repositório, hash (bcrypt + pepper), token (JWT) e entidade User
+├── auth/                   # cadastro e login: controller, service, repositório, hash (bcrypt + pepper), token (JWT), strategy do Passport e entidade User
 ├── tasks/
 │   ├── tasks.module.ts     # exporta TasksService
 │   ├── tasks.controller.ts
@@ -68,7 +68,7 @@ class Task {
 
 ## Rotas
 
-Todas as rotas de `/tasks` exigem o header `x-api-key` (`valid-api-key-1`, `-2` ou `-3`, um por usuário). Sem ele, `401`. `/auth/register`, `/auth/login` e `/reports/summary` são públicas.
+Todas as rotas de `/tasks` exigem o header `Authorization: Bearer <accessToken>`, com o token do `/auth/login`. Sem ele, ou com token inválido ou expirado, `401`. `/auth/register`, `/auth/login` e `/reports/summary` são públicas.
 
 | Método | Rota | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
@@ -101,6 +101,7 @@ Comportamentos de contrato a notar:
 - **Campo não declarado no DTO → `400`** (`forbidNonWhitelisted`). Isso inclui tentar enviar `id` ou `userId` no corpo.
 - **Tarefa de outro usuário → `404`**, igual a um id inexistente, para não revelar que ela existe.
 - **E-mail inexistente e senha errada → o mesmo `401`**, com tempo de resposta equivalente, para não revelar quem tem conta.
+- **Token de usuário apagado** continua válido até expirar, porque a validação não consulta o banco: listar devolve vazio, e criar tarefa dá `401`.
 - **Edições simultâneas da mesma tarefa → `409`** para quem gravar por último: busque a tarefa de novo e repita. Protege só requisições concorrentes, não uma tela aberta há muito tempo.
 - **`DELETE` de tarefa inexistente → `404`**, consistente com `GET`/`PUT`/`PATCH` (escolha consciente em vez de DELETE idempotente com `204`).
 - Erros seguem o envelope dos exception filters:

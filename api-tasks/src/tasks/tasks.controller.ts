@@ -7,6 +7,7 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { CurrentUser } from '../decorators/current-user.decorator.js';
 import { DeleteDecorator } from '../decorators/delete.decorator.js';
@@ -17,8 +18,10 @@ import { ParamTaskIdDto } from './dto/param-task-id.dto.js';
 import { PatchTaskDto } from './dto/patch-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
+import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
 
 @Controller('tasks')
+@UseGuards(JwtAuthGuard)
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 

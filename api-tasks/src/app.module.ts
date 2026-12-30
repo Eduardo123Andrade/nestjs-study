@@ -1,18 +1,17 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module.js';
 import { validate } from './config/env.validation.js';
 import { appConfig } from './config/index.js';
 import { DefaultExceptionFilter } from './filters/default.filter.js';
 import { DomainFilter } from './filters/domain-exception.filter.js';
 import { HttpExceptionFilter } from './filters/http-exception.filter.js';
-import { ApiKeyGuard } from './guards/api-key.guard.js';
 import { TransformResponseInterceptor } from './interceptors/transform-response.interceptor.js';
 import { LoggerMiddleware } from './middlewares/logger.middleware.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
-import { PrismaModule } from './prisma/prisma.module.js';
-import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -31,10 +30,6 @@ import { AuthModule } from './auth/auth.module.js';
     {
       provide: APP_INTERCEPTOR,
       useClass: TransformResponseInterceptor,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: ApiKeyGuard,
     },
     {
       provide: APP_FILTER,

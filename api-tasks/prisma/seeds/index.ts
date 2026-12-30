@@ -1,7 +1,12 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
-import { UserIdCollection } from '../../src/utils/functions/get-user-by-api-key.js';
+
+const UserIdCollection = {
+  USER1: '01a2b8e6-a00a-762f-bbeb-873fdfcc611b',
+  USER2: '01a2b8e6-a00c-7723-8074-1f62d5dfd81b',
+  USER3: '01a2b8e6-a00c-7723-8074-21bb02c9d540',
+};
 
 const adapter = new PrismaPg(process.env.DATABASE_URL!);
 const prisma = new PrismaClient({ adapter });
